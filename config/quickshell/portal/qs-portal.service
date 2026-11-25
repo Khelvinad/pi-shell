@@ -1,0 +1,11 @@
+[Unit]
+Description=Quickshell file dialogs (xdg portal FileChooser + FileManager1)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.impl.portal.desktop.quickshell
+ExecStart=/usr/bin/python3 %h/.config/quickshell/portal/qs_portal.py
+Restart=on-failure
+RestartSec=2

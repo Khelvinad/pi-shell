@@ -1,0 +1,12 @@
+[Unit]
+Description=Force full RGB range on HDMI/DP outputs (amdgpu "Broadcast RGB")
+After=systemd-modules-load.service systemd-udev-trigger.service
+Before=greetd.service display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hdmi-full-range.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,52 @@
+#!/bin/bash
+# SUDO_ASKPASS helper (set in hyprland.lua): `sudo` run by an app without a terminal asks for the
+# password with the shell's authentication popup (services/PolkitServices.qml + SudoFlow.qml).
+# The shell checks the password (`sudo -S -v`) and hands it back through a private FIFO.
+# Without the shell: zenity, else fail.
+prompt="${1:-Password:}"
+rt="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+dir="$rt/qs-askpass"
+mkdir -p "$dir" && chmod 700 "$dir" || exit 1
+id="$$_$(date +%s%N)"
+fifo="$dir/$id"
+mkfifo -m 600 "$fifo" || exit 1
+trap 'rm -f "$fifo"' EXIT
+
+# what is being run, and by which app (skip intermediate shells)
+spid=$PPID
+cmd=""
+[ -r "/proc/$spid/cmdline" ] && cmd=$(tr '\0' ' ' < "/proc/$spid/cmdline")
+app=""
+p=$(ps -o ppid= -p "$spid" 2>/dev/null | tr -d ' ')
+for _ in 1 2 3 4 5; do
+    [ -n "$p" ] && [ "$p" -gt 1 ] || break
+    c=$(cat "/proc/$p/comm" 2>/dev/null)
+    case "$c" in
+        sh|bash|zsh|fish|dash|env|sudo|timeout|xargs|"") p=$(ps -o ppid= -p "$p" 2>/dev/null | tr -d ' ') ;;
+        *) app="$c"; break ;;
+    esac
+done
+
+ask() {
+    local o
+    o=$(qs ipc call askpass request "$id" "$cmd" "$app" "$prompt" 2>&1) && [[ "$o" != *"not found"* ]]
+}
+if ! ask; then
+    command -v zenity >/dev/null && exec zenity --password --title="sudo" 2>/dev/null
+    exit 1
+fi
+
+# wait for the answer (fd 3 keeps the FIFO open, so nothing written to it is lost);
+# if the shell reloaded meanwhile, ask again
+exec 3<>"$fifo"
+for _ in $(seq 1 300); do
+    if IFS= read -r -t 3 status <&3; then
+        [ "$status" = "ok" ] || exit 1
+        IFS= read -r -t 3 pw <&3 || exit 1
+        printf '%s\n' "$pw"
+        exit 0
+    fi
+    a=$(qs ipc call askpass alive "$id" 2>&1)
+    [ "$a" = "yes" ] || ask || exit 1
+done
+exit 1

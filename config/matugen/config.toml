@@ -1,0 +1,8 @@
+[config]
+set_wallpaper = false
+
+[templates]
+
+[templates.kitty]
+input_path = '~/.config/matugen/templates/kitty.conf'
+output_path = '~/.config/kitty/colors-matugen.conf'

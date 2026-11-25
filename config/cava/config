@@ -1,0 +1,28 @@
+## CAVA config. Only the colors are set; everything else uses cava's defaults.
+# Full option list: https://github.com/karlstav/cava/blob/master/example_files/config
+# Quickshell rewrites the [color] values when the palette changes.
+
+[general]
+
+[input]
+
+[output]
+# Shaders for sdl_glsl output live in ~/.config/cava/shaders
+; method = noncurses
+; vertex_shader = pass_through.vert
+; fragment_shader = bar_spectrum.frag
+
+[color]
+background = '#111416'
+
+gradient = 1
+
+gradient_color_1 = '#EDD1AF'
+
+gradient_color_2 = '#8FB7D2'
+
+gradient_color_3 = '#7b98b6'
+
+[smoothing]
+
+[eq]

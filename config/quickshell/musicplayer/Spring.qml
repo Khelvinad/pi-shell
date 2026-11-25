@@ -1,0 +1,34 @@
+import QtQuick
+import QtQuick.Window
+
+Item {
+    id: sp
+    property var mp: null
+    visible: false
+    property real target: 0
+    property real value: 0
+    property real velocity: 0
+    property string token: "spatialDefault"
+    property real stiffness: mp.sk(token)
+    property real dampingRatio: mp.sz(token)
+    property real eps: 0.001
+    property bool ready: false
+    property real initial: NaN
+    readonly property bool moving: fa.running
+    Component.onCompleted: { value = isNaN(initial) ? target : initial; ready = true; if (value !== target) fa.running = true }
+    onTargetChanged: if (ready) fa.running = true
+    function snap(v) { fa.running = false; value = v; velocity = 0; target = v }
+    FrameAnimation {
+        id: fa
+        onTriggered: {
+            const dt = Math.min(frameTime, 0.05)
+            const n = Math.max(1, Math.ceil(dt / 0.003))
+            const h = dt / n
+            const k = sp.stiffness, c = 2 * sp.dampingRatio * Math.sqrt(k)
+            let x = sp.value, v = sp.velocity
+            for (let i = 0; i < n; i++) { const a = -k * (x - sp.target) - c * v; v += a * h; x += v * h }
+            if (Math.abs(x - sp.target) < sp.eps && Math.abs(v) < sp.eps * 10) { x = sp.target; v = 0; running = false }
+            sp.velocity = v; sp.value = x
+        }
+    }
+}

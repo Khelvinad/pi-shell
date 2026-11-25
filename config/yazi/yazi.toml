@@ -1,0 +1,19 @@
+[opener]
+edit = [
+    { run = 'mousepad "$@"', block = false, desc = "Edit" }
+]
+
+[open]
+rules = [
+    # scripts, by MIME type
+    { mime = "text/x-shellscript", use = "edit" },
+    
+    # any *.sh file
+    { url = '^.*\.sh$', use = "edit" },
+    
+    # any text file
+    { mime = "text/*", use = "edit" },
+    
+    # fallback: everything else
+    { url = '^.*$', use = "edit" }
+]

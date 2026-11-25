@@ -1,0 +1,21 @@
+import QtQuick
+
+// Shell-wide state; each base type in the chain holds one domain
+PanelsState {
+    property real desktopZoom: 1.0
+    property bool desktopZoomBusy: false
+    property bool deferredReady:     false
+    property bool prefsLoaded:       false
+    property bool deferredLateReady: false
+    readonly property int  icVisiblePage: islandControlOpen ? islandControlPage : -1
+    readonly property int  ncVisiblePage: notchControlOpen  ? notchControlPage  : -1
+    readonly property bool monitorStatsVisible: monBulgeOpen || icVisiblePage === 3 || (mediaMenuOpen && rightPanelPage === 0) || ((gamingOpen || gamingFloating) && !lockScreenActive)
+    readonly property bool quickSlidersVisible: icVisiblePage === 0 || ncVisiblePage === 0 || (mediaMenuOpen && rightPanelPage === 0) || (gamingOpen && !lockScreenActive)
+    readonly property bool fetchVisible: monBulgeOpen || calendarMenuOpen || settingsOpen
+
+    readonly property bool cavaConsumerVisible: lockScreenActive || mediaMenuOpen || notchMediaOpen
+                                              || (audioModuleVert && barModules.audio && mediaStatus === "Playing")
+
+    readonly property bool waveConsumerVisible: lockScreenActive || monBulgeOpen || mediaMenuOpen || notchMediaOpen || battBulgeOpen ||
+        icVisiblePage === 0 || icVisiblePage === 3 || ncVisiblePage === 0
+}
