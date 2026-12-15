@@ -4,7 +4,7 @@
 #   Super+drag        push the other windows when the dragged one hits an edge
 #   Super+drag/right  window magnets (window_magnet.py)
 # Usage: infinite_desktop_core.py [pan speed, default 1.0]
-import sys, struct, threading, time, subprocess, json, os, socket
+import sys, threading, time, subprocess, json, os, socket
 import math
 from evdev import InputDevice, list_devices, ecodes
 
@@ -12,13 +12,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hypr_ipc import move_window_exact_lua, batch_async
 from zoom_canvas import CanvasZoom
 from alloy_query import query_json
+from alloy_motion import input_events, glide_step
 from window_magnet import WindowMagnet, ResizeMagnet
 import window_magnet as magnet_config
 RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"  # per-user; /tmp is shared between users
 
 DEVICE_RESCAN_INTERVAL = 3.0
 
-EVENT_SIZE = struct.calcsize('llHHi')
 EV_KEY = 1; EV_REL = 2; REL_X = 0; REL_Y = 1
 REL_WHEEL = 8   # hi-res mice also send REL_WHEEL_HI_RES (11); counting both doubles each click
 KEY_LEFTMETA = 125; KEY_RIGHTMETA = 126
@@ -349,14 +349,7 @@ def kbd_reader_device(path):
     except Exception:
         return
 
-    while True:
-        try:
-            data = fd.read(EVENT_SIZE)
-        except Exception:
-            break
-        if not data or len(data) < EVENT_SIZE:
-            break
-        _, _, etype, code, value = struct.unpack('llHHi', data)
+    for etype, code, value in input_events(fd):
         if etype != EV_KEY or value == 2:
             continue
 
@@ -403,14 +396,7 @@ def mouse_reader_device(path):
     except Exception:
         return
 
-    while True:
-        try:
-            data = fd.read(EVENT_SIZE)
-        except Exception:
-            break
-        if not data or len(data) < EVENT_SIZE:
-            break
-        _, _, etype, code, value = struct.unpack('llHHi', data)
+    for etype, code, value in input_events(fd):
 
         # Super + wheel = zoom (wheel up zooms in)
         if etype == EV_REL and code == REL_WHEEL:
@@ -599,11 +585,7 @@ while True:
             stop_glide()
             continue
         # exact integral of the exponential decay over this frame
-        f = math.exp(-glide_friction * dt)
-        dx = glide_vx * (1 - f) / glide_friction
-        dy = glide_vy * (1 - f) / glide_friction
-        glide_vx *= f
-        glide_vy *= f
+        dx, dy, glide_vx, glide_vy = glide_step(glide_vx, glide_vy, glide_friction, dt)
         if math.hypot(glide_vx, glide_vy) < INERTIA_MIN_SPEED:
             stop_glide()
         with lock:

@@ -32,6 +32,7 @@ ResizeMagnet (end of the file) snaps the edges being stretched with Super + righ
 
 """
 import os
+import math
 import json
 import socket
 import subprocess
@@ -103,6 +104,8 @@ def reload_config():
             d = json.load(f)
     except (OSError, ValueError):
         return
+    if not isinstance(d, dict):
+        return
     _cfg_mtime = mt
     g = globals()
     if d.get("enabled") is False:
@@ -114,7 +117,7 @@ def reload_config():
             if not isinstance(v, bool):
                 continue
         else:
-            if isinstance(v, bool) or not isinstance(v, (int, float)):
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
                 continue
             v = int(min(hi, max(lo, round(v))))
         for n in names:

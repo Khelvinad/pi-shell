@@ -14,6 +14,8 @@ print("Python syntax checks passed.")
 PY
 if command -v cargo >/dev/null 2>&1; then
     cargo test --manifest-path core/Cargo.toml
+    cargo build --release --offline --manifest-path core/Cargo.toml --target-dir "$PWD/core/target"
+    PI_CORE_LIB="$PWD/core/target/release/libpi_core.so" PI_CORE_REQUIRE_NATIVE=1 python3 tests/test_alloy_native.py -v
 else
     echo "Rust tests not run: cargo unavailable." >&2
     exit 1

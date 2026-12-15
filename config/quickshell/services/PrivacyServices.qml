@@ -183,6 +183,7 @@ RecordingServices {
         stdout: SplitParser { onRead: (line) => { privWatchProcess.failures = 0; applyPriv(line); } }
         onRunningChanged: {
             if (!running) {
+                globalState.alloyPrivacyObserved = false;
                 if (wanted && failures < 5) { failures++; privWatchRestartTimer.start(); }
                 else if (!wanted) { globalState.privCamDevs = []; globalState.privMicDevs = []; }
             }

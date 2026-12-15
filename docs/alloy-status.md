@@ -129,6 +129,11 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Optional bounded in-memory history of observed camera/microphone transitions and shell recording state, cleared when disabled or on shell restart. Device/app names are never persisted by this feature.
 - Camera, microphone and media-playing triggers extend the declarative rules. Only enabled privacy history or camera/microphone rules keep the existing privacy watcher active outside the privacy page and bar. No additional daemon.
 
+## Native input and motion hot paths
+- The optional native library now reads batches of Linux 64-bit input_event records and performs canvas exponential inertia integration. Existing device discovery, keyboard/mouse state, compositor dispatch, magnet and zoom policy remain Python.
+- CI builds the release shared library and exercises its actual ctypes ABI against synthetic input events and Python motion results. No input device access is needed by tests.
+- Native mode remains optional and can be disabled with PI_CORE_LIB=off. No CPU/RAM savings are asserted without real measurements.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, application-internal document/tab restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

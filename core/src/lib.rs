@@ -1,4 +1,5 @@
-//! First native service: bounded, read-only Hyprland IPC.
+//! Native read-only Hyprland IPC, input event batches and canvas motion.
+mod motion;
 //! The caller retains the Python and hyprctl fallback paths.
 use std::ffi::CStr;
 use std::io::{self, Read, Write};
