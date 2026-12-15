@@ -35,7 +35,7 @@ ESection {
         if (action !== "list") args.push("--id", String(selected.id), "--token", selected.token, "--value", String(value));
         statusMessage = ""; query.action = action; query.command = args; query.running = true;
     }
-    onSelectedChanged: level.value = selected ? Math.min(100, selected.volume) : 0
+    onSelectedChanged: if (level) level.value = selected ? Math.min(100, selected.volume) : 0
     RowLayout {
         Layout.fillWidth: true
         ComboBox {

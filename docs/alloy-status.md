@@ -118,3 +118,6 @@ Notification archive data is stored under XDG_STATE_HOME (or ~/.local/state) in 
 
 ## Automated checks
 `bash scripts/check-alloy.sh` runs Python unit tests and AST parsing, Rust unit tests, preview shell syntax validation, and a protected-file diff against the original main commit. GitHub Actions runs the same checks on the Alloy branch. These checks do not exercise Quickshell or Hyprland; the full desktop must still be verified in isolation. CI results must be inspected before declaring the branch tested.
+
+## QML parser correction
+The first parser run caught an inline comment that swallowed a closing brace in SettingsHomePage.qml. The static artwork bindings were corrected, and the check remains mandatory rather than suppressing the error.

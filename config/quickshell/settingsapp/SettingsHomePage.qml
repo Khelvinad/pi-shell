@@ -26,7 +26,7 @@ Item {
                 fill: m3.alpha(m3.primary, 0.28)
                 interval: 2200
                 spinStep: 60
-                running: false // Static artwork; no perpetual animation.
+                running: false
             }
             AutoShape {
                 width: 150; height: 150
@@ -35,7 +35,7 @@ Item {
                 fill: m3.tertiary
                 interval: 1500
                 morphToken: "spatialDefault"
-                running: false // Static artwork; no perpetual animation.
+                running: false
             }
             ColumnLayout {
                 id: sdHeroCol
@@ -98,7 +98,7 @@ Item {
                                         interval: 1400 + sdHomeCard.index * 230
                                         fill: sdHomeCard.index % 2 ? m3.tertiaryContainer : m3.primaryContainer
                                         morphToken: "spatialFast"
-                                        running: false // Static artwork; no perpetual animation.
+                                        running: false
                                     }
                                     Text { anchors.centerIn: parent; text: sdHomeCard.modelData.icon; font.family: "Material Symbols Rounded"; font.pixelSize: 22; color: sdHomeCard.index % 2 ? m3.inkTertiaryContainer : m3.inkPrimaryContainer }
                                 }
@@ -132,12 +132,12 @@ Item {
                                         visible: sdHomeCard.modelData.id === "components"
                                         spacing: 12
                                         ESwitch { checked: true; interactive: false; anchors.verticalCenter: parent.verticalCenter; scaleF: 0.8 }
-                                        EWavyLinear { width: 120; value: 0.6; anchors.verticalCenter: parent.verticalCenter; running: false // Static artwork; no perpetual animation. }
+                                        EWavyLinear { width: 120; value: 0.6; anchors.verticalCenter: parent.verticalCenter; running: false }
                                     }
                                     EWavyLinear {
                                         visible: sdHomeCard.modelData.id === "motion"
                                         width: parent.width; anchors.verticalCenter: parent.verticalCenter
-                                        indeterminate: true; running: false // Static artwork; no perpetual animation. && visible
+                                        indeterminate: true; running: false
                                     }
                                 }
                         }

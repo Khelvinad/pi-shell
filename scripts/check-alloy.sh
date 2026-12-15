@@ -7,7 +7,7 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 python3 - <<'PY'
 import ast
 from pathlib import Path
-for root in ("config/hypr/scripts", "benchmarks", "tests"):
+for root in ("config/hypr/scripts", "config/quickshell/scripts", "benchmarks", "tests"):
     for path in Path(root).rglob("*.py"):
         ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
 print("Python syntax checks passed.")
