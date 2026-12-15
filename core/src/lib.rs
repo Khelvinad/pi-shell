@@ -11,7 +11,7 @@ use std::time::Duration;
 const MAX_RESPONSE: usize = 4 * 1024 * 1024;
 
 fn allowed(command: &str) -> bool {
-    matches!(command, "monitors" | "clients" | "activewindow" | "activeworkspace")
+    matches!(command, "monitors" | "clients" | "activewindow" | "activeworkspace" | "cursorpos")
 }
 
 pub fn query(path: &Path, command: &str, out: &mut [u8]) -> io::Result<usize> {

@@ -19,6 +19,7 @@ import json
 import fcntl
 from contextlib import contextmanager
 import os
+from alloy_query import COMMANDS, direct_json
 RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"  # per-user; /tmp is shared between users
 
 
@@ -28,6 +29,12 @@ def _run(args, timeout=2):
 
 def hyprctl_json(args, timeout=2):
     """Read-only queries (clients, activewindow, monitors...); not affected by the dispatch change."""
+    if len(args) == 1 and args[0] in COMMANDS:
+        try:
+            return direct_json(args[0])
+        except (OSError, ValueError):
+            pass
+    # Retain the original timeout and empty-response behavior.
     r = _run(args + ["-j"], timeout=timeout)
     return json.loads(r.stdout) if r.stdout.strip() else None
 

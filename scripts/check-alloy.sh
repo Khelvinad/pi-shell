@@ -30,5 +30,5 @@ else
     exit 1
 fi
 node tests/test_alloy_rules.cjs
-bash -n preview/run.sh
+bash -n preview/run.sh core/build.sh
 echo "Backend and protected-file checks passed. QML runtime testing remains required."

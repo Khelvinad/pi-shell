@@ -98,6 +98,11 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - On-demand per-application playback volume and mute controls in Sound settings. Uses the existing PulseAudio compatibility layer via pactl; no persistent process or polling.
 - Validates stream identity again before changing it. Volume changes are explicit and capped at 100%; existing output boost controls remain unchanged.
 
+## Native IPC build and integration
+- Dependency-free Rust shared library now has a checkout-local release build helper. Explicitly building it in an Alloy checkout enables native read-only queries for that checkout; PI_CORE_LIB=off disables the native library for comparisons.
+- The common Hyprland query helper uses bounded direct IPC for supported single read-only commands, with the original hyprctl timeout and fallback. All compositor mutations remain on the proven existing path.
+- The input, zoom, magnet and D-Bus portal implementations remain Python. Rewriting them before parity and performance evidence would risk existing desktop behavior; this is a hybrid backend, not a complete Rust migration.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, additional automation triggers/actions, live drag-triggered snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

@@ -11,14 +11,25 @@ import subprocess
 import threading
 from pathlib import Path
 
-COMMANDS = frozenset(("monitors", "clients", "activewindow", "activeworkspace"))
+COMMANDS = frozenset(("monitors", "clients", "activewindow", "activeworkspace", "cursorpos"))
 LIMIT = 4 * 1024 * 1024
 NATIVE_LIMIT = 256 * 1024
 _LOCAL = threading.local()
 _NATIVE = None
-if os.environ.get("PI_CORE_LIB"):
+def native_library_path():
+    override = os.environ.get("PI_CORE_LIB")
+    if override == "off":
+        return None
+    if override:
+        return Path(override).expanduser().resolve()
+    # Only use the explicit build output in this checkout, not a search path.
+    root = Path(__file__).resolve().parents[3]
+    candidate = root / "core/target/release/libpi_core.so"
+    return candidate if (root / "core/Cargo.toml").is_file() and candidate.is_file() else None
+
+if (native_path := native_library_path()) is not None:
     try:
-        lib = ctypes.CDLL(os.environ["PI_CORE_LIB"])
+        lib = ctypes.CDLL(str(native_path))
         lib.pi_hypr_query.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_size_t]
         lib.pi_hypr_query.restype = ctypes.c_ssize_t
         _NATIVE = lib
@@ -60,17 +71,22 @@ def _socket_query(path, command):
             chunks.append(data)
     return json.loads(b"".join(chunks))
 
+def direct_json(command):
+    if command not in COMMANDS:
+        raise ValueError("unsupported read-only query")
+    path = socket_path()
+    if _NATIVE is not None:
+        try:
+            return _native_query(path, command)
+        except (OSError, ValueError):
+            pass
+    return _socket_query(path, command)
+
 def query_json(command):
     if command not in COMMANDS:
         raise ValueError("unsupported read-only query")
     try:
-        path = socket_path()
-        if _NATIVE is not None:
-            try:
-                return _native_query(path, command)
-            except (OSError, ValueError):
-                pass
-        return _socket_query(path, command)
+        return direct_json(command)
     except (OSError, ValueError):
         result = subprocess.run(["hyprctl", command, "-j"], capture_output=True, timeout=0.1, check=True)
         return json.loads(result.stdout)
