@@ -116,8 +116,13 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - File explorer tabs/sidebar, gallery filter, editor header/search pane, music playlist selection and dialog, and wallpaper-picker cards now use compact outlines and the existing adaptive Alloy surfaces. Navigation and content layout are unchanged.
 - Removed two unresolved directory imports from shell.qml. CI checks the quoted relative imports in changed QML files before parsing them; this does not establish runtime type or binding correctness.
 
+## Combined session restoration
+- Restore session combines explicit missing-app reopening with a bounded wait for new windows, then restores eligible layouts under the desktop lock.
+- A unique newly launched class or desktop-entry alias can match even if its initial title changed; ambiguous, previously running, special and fullscreen windows are not guessed. The user can still use the separate reopen and layout actions.
+- Application-internal document/tab state is not captured or reconstructed.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, additional automation triggers/actions, automatic drag-to-screen-zone placement, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, additional automation triggers/actions, automatic drag-to-screen-zone placement, expanded privacy history/VPN details, application-internal document/tab restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.

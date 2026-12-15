@@ -62,8 +62,8 @@ def launch_plan(saved, clients, catalog):
             break
     return selected
 
-def reopen(saved, clients):
-    paths = launch_plan(saved, clients, desktop_catalog(roots()))
+def reopen(saved, clients, catalog=None):
+    paths = launch_plan(saved, clients, desktop_catalog(roots()) if catalog is None else catalog)
     launched = 0
     failed = 0
     for path in paths:

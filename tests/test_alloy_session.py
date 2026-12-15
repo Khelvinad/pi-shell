@@ -37,6 +37,21 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(s.location("development"), Path(tmp) / "pi-shell/layouts/development.json")
             self.assertNotEqual(s.location("development"), s.location("gaming"))
 
+    def test_reopened_title_changes(self):
+        saved = s.make_snapshot([client()])
+        new = client(address="0xdef", initialTitle="new document")
+        matched = s.new_window_matches(saved, [], [new], {"test":{"test"}})
+        self.assertEqual(matched, {"test":{"0xdef"}})
+        self.assertEqual(len(s.plan(saved,[new],reopened=matched)),2)
+        self.assertEqual(s.new_window_matches(saved,[new],[new],{"test":{"test"}}),{})
+        self.assertEqual(s.new_window_matches(saved,[],[new,client(address="0xaaa")],{"test":{"test"}}),{})
+
+    def test_reopened_class_alias(self):
+        saved = s.make_snapshot([client()])
+        new = client(address="0xdef",initialClass="alias",initialTitle="blank")
+        matched = s.new_window_matches(saved,[],[new],{"test":{"test","alias"}})
+        self.assertEqual(len(s.plan(saved,[new],reopened=matched)),2)
+
     def test_bad_record(self):
         saved = s.make_snapshot([client()])
         saved[0]["size"] = [-1, 5]

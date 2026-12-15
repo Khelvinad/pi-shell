@@ -12,9 +12,10 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 from collections import Counter
 from alloy_query import query_json
-from alloy_apps import reopen
+from alloy_apps import reopen, desktop_catalog, roots, launch_plan
 from hypr_ipc import move_window_exact_lua, resize_window_exact_lua, desktop_lock
 
 ADDRESS = re.compile(r"0x[0-9a-fA-F]+\Z")
@@ -53,7 +54,7 @@ def valid_saved(r):
                      "size": r.get("size"), "floating": r.get("floating")})
     return parsed is not None and parsed == r
 
-def plan(saved, clients, move_workspaces=False):
+def plan(saved, clients, move_workspaces=False, reopened=None):
     # Ambiguous class/title matches are skipped, not guessed.
     current = []
     for c in clients:
@@ -62,13 +63,22 @@ def plan(saved, clients, move_workspaces=False):
         if r and isinstance(a, str) and ADDRESS.fullmatch(a):
             current.append((r, a))
     keys = Counter((r["app"], r["title"]) for r in saved if valid_saved(r))
+    app_counts = Counter(r["app"].casefold() for r in saved if valid_saved(r))
+    reopened = reopened or {}
     result = []
     for r in saved[:MAX]:
         if not valid_saved(r):
             continue
         key = (r["app"], r["title"])
         matches = [(now, a) for now, a in current if (now["app"], now["title"]) == key]
-        if keys[key] != 1 or len(matches) != 1:
+        if keys[key] != 1:
+            continue
+        if not matches and app_counts[r["app"].casefold()] == 1:
+            # A newly launched app may have a different initial title. Only
+            # allow a unique new address belonging to that requested app.
+            allowed = reopened.get(r["app"].casefold(), set())
+            matches = [(now, a) for now, a in current if a in allowed]
+        if len(matches) != 1:
             continue
         now, address = matches[0]
         if now["floating"] != r["floating"]:
@@ -81,6 +91,51 @@ def plan(saved, clients, move_workspaces=False):
             result.append(resize_window_exact_lua(*r["size"], address))
             result.append(move_window_exact_lua(*r["at"], address))
     return result
+
+def new_window_matches(saved, before, after, requested):
+    old = {c.get("address") for c in before if isinstance(c, dict)}
+    result = {}
+    counts = Counter(r["app"].casefold() for r in saved if valid_saved(r))
+    for app, aliases in requested.items():
+        if counts[app] != 1:
+            continue
+        matches = []
+        for c in after:
+            r = record(c)
+            if not r or c.get("address") in old:
+                continue
+            address = c.get("address", "")
+            if isinstance(address, str) and ADDRESS.fullmatch(address) and r["app"].casefold() in aliases:
+                matches.append(address)
+        if len(matches) == 1:
+            result[app] = set(matches)
+    return result
+
+def restore_session(saved, before, timeout=12):
+    catalog = desktop_catalog(roots())
+    planned = launch_plan(saved, before, catalog)
+    requested = {}
+    for path, aliases in catalog:
+        if path in planned:
+            for r in saved:
+                app = r["app"].casefold()
+                if app in aliases:
+                    requested[app] = aliases
+    launched, failed = reopen(saved, before, catalog=catalog)
+    if launched:
+        deadline = time.monotonic() + timeout
+        # Wait only during this explicitly requested restore. Do not keep a
+        # desktop lock while application startup or user interaction proceeds.
+        while time.monotonic() < deadline:
+            try:
+                current = query_json("clients")
+                matches = new_window_matches(saved, before, current, requested)
+                if len(matches) == len(requested):
+                    break
+            except (OSError, ValueError, subprocess.SubprocessError):
+                pass
+            time.sleep(.35)
+    return requested, launched, failed
 
 def location(name=""):
     if name and not NAME.fullmatch(name):
@@ -107,7 +162,7 @@ def save_file(path, entries):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("save", "restore", "clear", "reopen"))
+    parser.add_argument("action", choices=("save", "restore", "clear", "reopen", "session"))
     parser.add_argument("--move-workspaces", action="store_true",
                         help="also move matched windows across numbered workspaces")
     parser.add_argument("--name", default="", help="named layout; blank uses the original default snapshot")
@@ -133,12 +188,21 @@ def main():
             launched, failed = reopen(entries, query_json("clients"))
             print(f"Requested {launched} app launches; {failed} failed. Restore layout separately once windows are ready.")
             return 1 if failed else 0
-        # Serialize with the existing canvas operations. Explicit restore only.
+        saved = [r for r in data["windows"] if valid_saved(r)]
+        requested, launched, failed = {}, 0, 0
+        before = []
+        if args.action == "session":
+            before = query_json("clients")
+            requested, launched, failed = restore_session(saved, before)
+            print(f"Requested {launched} launches; {failed} failed.", flush=True)
+        # Serialize only the final read and placement, not app startup.
         with desktop_lock():
-            operations = plan(data["windows"], query_json("clients"), args.move_workspaces)
+            current = query_json("clients")
+            reopened = new_window_matches(saved, before, current, requested)
+            operations = plan(saved, current, args.move_workspaces, reopened)
             if not operations:
-                print("No unambiguous matching windows to restore.")
-                return 0
+                print(f"No unambiguous matching geometry changes; {launched} launches requested, {failed} failed.")
+                return 1 if failed else 0
             completed = 0
             for expr in operations:
                 result = subprocess.run(["hyprctl", "dispatch", expr], capture_output=True, text=True, timeout=2)
@@ -146,8 +210,8 @@ def main():
                     print(f"Restore stopped after {completed} of {len(operations)} operations.")
                     return 1
                 completed += 1
-            print(f"Applied {completed} layout operations.")
-        return 0
+            print(f"Applied {completed} layout operations; {launched} launches requested, {failed} failed.")
+        return 1 if failed else 0
     except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError) as exc:
         print(f"Layout operation failed: {type(exc).__name__}")
         return 1

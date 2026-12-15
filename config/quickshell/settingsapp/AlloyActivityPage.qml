@@ -206,7 +206,7 @@ Item {
         }
         ESection {
             title: "Window layout"
-            subtitle: "Save named layouts. Reopen missing applications explicitly, then restore uniquely matched window positions. Application documents and ambiguous matches cannot be restored. The local snapshots contain window titles."
+            subtitle: "Save named layouts. Restore session reopens eligible missing apps, waits briefly, then places uniquely matched windows. Application documents and ambiguous matches cannot be restored. The local snapshots contain window titles."
             TextField {
                 id: layoutName
                 Layout.fillWidth: true; maximumLength: 48
@@ -220,6 +220,7 @@ Item {
                 EButton { text: "Save layout"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("save", false) }
                 EButton { text: "Reopen missing apps"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("reopen", false) }
                 EButton { text: "Restore layout"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("restore", moveWorkspaces.checked) }
+                EButton { text: "Restore session"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("session", moveWorkspaces.checked) }
                 EButton { text: "Clear snapshot"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("clear", false) }
             }
             EText { text: activity.layoutResult; visible: text !== ""; Layout.fillWidth: true; wrapMode: Text.WordWrap }
