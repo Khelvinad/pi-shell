@@ -13,6 +13,7 @@ Item {
                 spacing: 8
                 PercentSlider {
                     id: ncBrightTrack
+                    industrial: true
                     Layout.fillWidth: true
                     icon: ""
                     property real displayPct: globalState.rawBrightness / 100

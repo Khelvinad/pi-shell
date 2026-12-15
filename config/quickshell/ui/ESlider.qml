@@ -4,6 +4,7 @@ Item {
     id: esl
     property real value: 0.5
     property int steps: 0
+    property bool industrial: false
     property real trackH: 16
     property string icon: ""
     property bool showBubble: true
@@ -40,7 +41,7 @@ Item {
     Rectangle {
         x: 0; y: esl.ty; height: esl.tH
         width: Math.max(0, esl.hx - eslHw.value / 2 - esl.gap)
-        visible: width > 0.5
+        visible: !esl.industrial && width > 0.5
         color: esl.activeColor
         topLeftRadius: Math.min(esl.outerR, height / 2); bottomLeftRadius: Math.min(esl.outerR, height / 2)
         topRightRadius: m3.cCtl(Math.min(2, width / 2)); bottomRightRadius: m3.cCtl(Math.min(2, width / 2))
@@ -49,13 +50,25 @@ Item {
     Rectangle {
         x: esl.hx + eslHw.value / 2 + esl.gap; y: esl.ty; height: esl.tH
         width: Math.max(0, esl.width - x)
-        visible: width > 0.5
+        visible: !esl.industrial && width > 0.5
         color: esl.inactiveColor
         topRightRadius: Math.min(esl.outerR, height / 2); bottomRightRadius: Math.min(esl.outerR, height / 2)
         topLeftRadius: m3.cCtl(Math.min(2, width / 2)); bottomLeftRadius: m3.cCtl(Math.min(2, width / 2))
     }
+    Loader {
+        anchors.left: parent.left; anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        height: esl.tH
+        active: esl.industrial
+        sourceComponent: AlloyMeter {
+            fraction: esl.shown
+            activeColor: esl.activeColor
+            inactiveColor: esl.inactiveColor
+            gap: 2
+        }
+    }
     Repeater {
-        model: esl.steps > 0 ? esl.steps + 1 : 1
+        model: esl.industrial ? 0 : (esl.steps > 0 ? esl.steps + 1 : 1)
         delegate: Rectangle {
             required property int index
             readonly property real p: esl.steps > 0 ? index / esl.steps : 1
@@ -120,7 +133,7 @@ Item {
         preventStealing: true
         cursorShape: Qt.PointingHandCursor
         function frac(mx) {
-            let v = Math.max(0, Math.min(1, (mx - 2) / (esl.width - 4)))
+            let v = esl.width <= 4 ? esl.shown : Math.max(0, Math.min(1, (mx - 2) / (esl.width - 4)))
             if (esl.steps > 0) v = Math.round(v * esl.steps) / esl.steps
             return v
         }

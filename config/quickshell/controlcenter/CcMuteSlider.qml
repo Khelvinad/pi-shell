@@ -25,6 +25,7 @@ Item {
         }
         PercentSlider {
             Layout.fillWidth: true
+            industrial: true
             opacity: cms.muted ? 0.4 : 1.0
             property real displayPct: cms.muted ? 0 : cms.level
             value: displayPct
