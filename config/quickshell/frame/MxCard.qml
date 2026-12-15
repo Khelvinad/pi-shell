@@ -14,8 +14,10 @@ Rectangle {
     property alias eqRep: eqPage.rep
     signal step(int dir)
     signal jump(int index)
-    radius: m3.cPanel(28)
-    color: globalState.glassMode ? ga(m3.cardBase, 0.6) : m3.cardBase
+    radius: m3.cPanel(14)
+    color: globalState.alloyGlassEnabled ? ga(pal.alloySurface, globalState.alloyGlassOpacity) : pal.alloySurface
+    border.width: 1
+    border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength * 0.65)
     Behavior on color { M3ColorAnim {} }
 
     readonly property bool playing: globalState.mediaStatus === "Playing"

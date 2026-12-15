@@ -13,7 +13,9 @@ Rectangle {
     implicitWidth: pbRow.width + win.px(28)
     width: implicitWidth
     height: implicitHeight
-    radius: win.rc(height / 2)
+    radius: win.rc(Math.min(win.px(8), height / 2))
+    border.width: primary ? 0 : 1
+    border.color: win.ga(base, win.alloyLine * 0.75)
     opacity: enabled ? 1 : 0.4
     readonly property color base: danger ? win.cError : win.cPrimary
     color: primary ? (pbHov.hovered ? Qt.lighter(base, 1.08) : base)

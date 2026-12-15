@@ -86,7 +86,9 @@ ColumnLayout {
         id: sgCard
         Layout.fillWidth: true
         Layout.preferredHeight: sgHeader.height + sgClip.height
-        radius: m3.corner(28)
+        radius: m3.corner(14)
+        border.width: 1
+        border.color: Qt.rgba(sgRoot.lineColor.r, sgRoot.lineColor.g, sgRoot.lineColor.b, 0.75)
         color: sgRoot.expanded ? sgRoot.cardOpenColor : (sgHov.hovered ? Qt.tint(sgRoot.cardColor, Qt.rgba(sgRoot.titleColor.r, sgRoot.titleColor.g, sgRoot.titleColor.b, 0.08)) : sgRoot.cardColor)
         Behavior on color { M3ColorAnim {} }
         clip: true

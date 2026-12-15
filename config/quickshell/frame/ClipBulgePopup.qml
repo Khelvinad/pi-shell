@@ -176,8 +176,10 @@ Item {
             id: clipCard
             anchors.fill: parent
             anchors.margins: 8
-            radius: m3.cPanel(26)
-            color: globalState.glassMode ? ga(m3.cardBase, 0.6) : m3.cardBase
+            radius: m3.cPanel(14)
+            color: globalState.alloyGlassEnabled ? ga(pal.alloySurface, globalState.alloyGlassOpacity) : pal.alloySurface
+            border.width: 1
+            border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength * 0.65)
             Behavior on color { M3ColorAnim {} }
 
             ClipBulgeHeader { id: clipHeader; x: 14; y: 14; width: clipBulgePopup.innerW; height: 46 }

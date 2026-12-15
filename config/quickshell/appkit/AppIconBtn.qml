@@ -15,6 +15,8 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     radius: win.rc(Math.min(10, height / 2))
+    border.width: active ? 1 : 0
+    border.color: win.ga(win.cPrimary, win.alloyLine * 0.75)
     opacity: enabled ? 1 : 0.35
     color: active ? win.ga(win.cPrimary, 0.18)
          : (ibHov.hovered ? (danger ? win.ga(win.cError, 0.16) : win.hovCol) : "transparent")

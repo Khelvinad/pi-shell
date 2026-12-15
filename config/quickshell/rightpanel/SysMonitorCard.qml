@@ -12,7 +12,9 @@ Rectangle {
     Layout.fillWidth:  true
     Layout.fillHeight: true
     radius: m3.cPanel(14)
-    color: globalState.glassMode ? ga(containerDark(pal.secondaryCont), 0.6) : containerDark(pal.secondaryCont)
+    color: globalState.alloyGlassEnabled ? ga(pal.alloySurface, globalState.alloyGlassOpacity) : pal.alloySurface
+    border.width: 1
+    border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength * 0.65)
     property string activeMetric: "cpu"
 
     ColumnLayout {

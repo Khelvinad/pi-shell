@@ -11,7 +11,9 @@ Rectangle {
     Layout.fillWidth: true
     radius: m3.cPanel(16)
     implicitHeight: wifiPromptCol.implicitHeight + 20
-    color: globalState.glassMode ? ga(containerDark(pal.primaryCont), 0.6) : containerDark(pal.primaryCont)
+    color: globalState.alloyGlassEnabled ? ga(pal.alloyRaised, Math.max(0.9, globalState.alloyGlassOpacity)) : pal.alloyRaised
+    border.width: 1
+    border.color: ga(pal.primary, globalState.alloyOutlineStrength * 0.8)
 
     ColumnLayout {
         id: wifiPromptCol

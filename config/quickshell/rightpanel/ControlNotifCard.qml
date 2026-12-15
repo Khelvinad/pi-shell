@@ -12,7 +12,9 @@ Rectangle {
     id: cpNotifCard
     anchors.fill: parent
     radius: m3.cPanel(16)
-    color: globalState.glassMode ? ga(containerDark(pal.secondaryCont), 0.6) : containerDark(pal.secondaryCont)
+    color: globalState.alloyGlassEnabled ? ga(pal.alloySurface, globalState.alloyGlassOpacity) : pal.alloySurface
+    border.width: 1
+    border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength * 0.65)
     opacity: globalState.cpModulesPage === 1 ? 1 : 0
     visible: opacity > 0.01
     Behavior on opacity { M3NumberAnim {} }
@@ -20,7 +22,8 @@ Rectangle {
     property var _notifs: {
         var v = notificationsBackend.trackedNotifications.values.slice();
         v.reverse();
-        return v;
+        var asleep = notificationsBackend.snoozedUntil;
+        return v.filter(function(n) { return asleep[String(n.id)] === undefined; });
     }
 
     Component {
@@ -51,6 +54,11 @@ Rectangle {
                 color: pal.colorOnSurfVar; opacity: globalState.glassMode ? 0.88 : 1.0
             }
             Item { Layout.fillWidth: true }
+            EIconButton {
+                icon: "\ue8b5"
+                visible: Object.keys(notificationsBackend.snoozedUntil).length > 0
+                onClicked: notificationsBackend.snoozedUntil = ({})
+            }
             Text {
                 visible: cpNotifCard._notifs.length > 0
                 text: cpNotifCard._notifs.length + " " + tr("notifications_lbl")
@@ -128,7 +136,7 @@ Rectangle {
                     }
                     var totalMs = (n - 1) * stagger + 330;
                     cpNotifCard._delayedCall(totalMs, function () {
-                        for (var i = 0; i < notifRefs.length; i++) notifRefs[i].dismiss();
+                        globalState.dismissNotifications(notifRefs);
                     });
                 }
             }

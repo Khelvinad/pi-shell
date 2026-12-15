@@ -16,10 +16,10 @@ Rectangle {
     signal downPressed()
     signal edited(string t)
     implicitHeight: win.px(32)
-    radius: win.rc(height / 2)
+    radius: win.rc(Math.min(win.px(8), height / 2))
     color: win.bgField
-    border.width: fin.activeFocus ? 1 : 0
-    border.color: win.ga(win.cPrimary, 0.6)
+    border.width: 1
+    border.color: fin.activeFocus ? win.cPrimary : win.ga(win.cMuted, win.alloyLine * 0.65)
     Glyph {
         id: fldIco
         visible: fld.glyph !== ""

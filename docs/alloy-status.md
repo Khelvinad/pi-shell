@@ -134,6 +134,11 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - CI builds the release shared library and exercises its actual ctypes ABI against synthetic input events and Python motion results. No input device access is needed by tests.
 - Native mode remains optional and can be disabled with PI_CORE_LIB=off. No CPU/RAM savings are asserted without real measurements.
 
+## Common app controls and secondary panels
+- Shared app fields, action buttons and active icon controls use outlined compact geometry. Existing settings groups, calendar/weather/media/monitor bulges, clipboard card and secondary control panel surfaces use the Alloy style.
+- The secondary control-center notification list now reuses the same chronological timeline delegate and snooze state as the main notification center. Existing dismissal/clear animations and recording card remain available.
+- Snap feedback uses the existing WindowLoader lifecycle, rather than a generic visual loader.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, application-internal document/tab restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

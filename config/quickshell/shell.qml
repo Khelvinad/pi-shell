@@ -553,7 +553,7 @@ IpcHandler {
     function clear(): void { globalState.alloySnapRect = null; snapPreviewExpiry.stop(); }
 }
 Timer { id: snapPreviewExpiry; interval: 1200; onTriggered: globalState.alloySnapRect = null }
-Loader {
+WindowLoader {
     active: (globalState.alloySnapPreview || globalState.alloyZoneDrop) && globalState.alloySnapRect !== null && !globalState.lockScreenActive
     source: Qt.resolvedUrl("windows/AlloySnapPreview.qml")
 }
