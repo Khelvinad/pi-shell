@@ -17,11 +17,11 @@ Rectangle {
     Behavior on opacity { M3NumberAnim { duration: m3.durFast } }
     radius: m3.cPanel(ncNetTileMa.pressed ? 5 : Math.min(10, height / 2))
     border.width: 1
-    border.color: _darken ? pal.primary : ga(pal.alloyOutline, 0.65)
+    border.color: _darken ? pal.primary : ga(pal.alloyOutline, globalState.alloyOutlineStrength)
     Behavior on radius { M3SpringAnim { token: "spatialDefault" } }
     color: {
         var c = _darken ? pal.primary : pal.alloyRaised;
-        return (globalState.glassMode && !_darken) ? ga(c, 0.78) : c;
+        return (globalState.alloyGlassEnabled && !_darken) ? ga(c, globalState.alloyGlassOpacity) : c;
     }
     Behavior on color { M3ColorAnim {} }
     readonly property string detail: !on ? ""

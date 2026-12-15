@@ -23,9 +23,9 @@ Item {
         width: parent.width - settingsSidebar.width - 12
         height: parent.height - 24
         radius: m3.corner(14)
-        color: globalState.glassMode ? ga(pal.alloySurface, 0.87) : pal.alloySurface
+        color: globalState.alloyGlassEnabled ? ga(pal.alloySurface, globalState.alloyGlassOpacity) : pal.alloySurface
         border.width: 1
-        border.color: ga(pal.alloyOutline, 0.65)
+        border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength)
         Behavior on color { ColorAnimation { duration: m3.themeSwitching ? 0 : m3.durDefault } }
 
         SettingsHeader { id: settingsHeader }

@@ -56,7 +56,7 @@ Window {
         id: settingsPopup
         anchors.fill: parent
         radius: 0
-        color: globalState.glassMode ? ga(pal.alloyRaised, 0.87) : pal.alloyRaised
+        color: globalState.alloyGlassEnabled ? ga(pal.alloyRaised, globalState.alloyGlassOpacity) : pal.alloyRaised
         Behavior on color { M3ColorAnim {} }
         clip:   true
 

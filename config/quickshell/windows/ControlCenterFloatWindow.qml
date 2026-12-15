@@ -72,9 +72,9 @@ PanelWindow {
         x: parent.width - ccFloatWindow.margin - width + (1 - ccFloatWindow.prog) * (width + ccFloatWindow.margin + 24)
         opacity: Math.min(1, ccFloatWindow.prog * 1.6)
         radius: m3.cPanel(16)
-        color: globalState.glassMode ? ga(pal.alloySurface, Math.max(0.78, currentFrameOpacity())) : pal.alloySurface
+        color: globalState.alloyGlassEnabled ? ga(pal.alloySurface, globalState.alloyGlassOpacity) : pal.alloySurface
         border.width: 1
-        border.color: ga(pal.alloyOutline, 0.65)
+        border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength)
         clip: true
 
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (w) => { w.accepted = false; } }

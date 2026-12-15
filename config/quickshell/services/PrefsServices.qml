@@ -25,6 +25,10 @@ DesktopSettingsServices {
                 try {
                     var pd = JSON.parse(raw);
                     applyPrefsData(pd);
+                    if (typeof pd.alloyGlassEnabled === "boolean") globalState.alloyGlassEnabled = pd.alloyGlassEnabled;
+                    if (typeof pd.alloyGlassOpacity === "number" && isFinite(pd.alloyGlassOpacity)) globalState.alloyGlassOpacity = Math.max(0.55, Math.min(1, pd.alloyGlassOpacity));
+                    if (typeof pd.alloyOutlineStrength === "number" && isFinite(pd.alloyOutlineStrength)) globalState.alloyOutlineStrength = Math.max(0.15, Math.min(1, pd.alloyOutlineStrength));
+                    if (typeof pd.alloyWidgetOutlines === "boolean") globalState.alloyWidgetOutlines = pd.alloyWidgetOutlines;
                     globalState.alloyNote = typeof pd.alloyNote === "string" ? pd.alloyNote.slice(0, 16000) : "";
                     globalState.alloyQuietRecording = pd.alloyQuietRecording === true;
                     if (Array.isArray(pd.alloyActivities)) globalState.alloyActivities = pd.alloyActivities.filter(function(a) {
@@ -191,6 +195,10 @@ DesktopSettingsServices {
 
     function savePrefs() {
         var obj = collectPrefs();
+        obj.alloyGlassEnabled = globalState.alloyGlassEnabled;
+        obj.alloyGlassOpacity = globalState.alloyGlassOpacity;
+        obj.alloyOutlineStrength = globalState.alloyOutlineStrength;
+        obj.alloyWidgetOutlines = globalState.alloyWidgetOutlines;
         obj.alloyNote = globalState.alloyNote;
         obj.alloyQuietRecording = globalState.alloyQuietRecording;
         obj.alloyActivities = globalState.alloyActivities;

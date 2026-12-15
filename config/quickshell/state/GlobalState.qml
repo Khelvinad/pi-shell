@@ -3,6 +3,10 @@ import QtQuick
 // Shell-wide state; each base type in the chain holds one domain
 PanelsState {
     // Activity data is global, not part of a wallpaper snapshot.
+    property bool alloyGlassEnabled: true
+    property real alloyGlassOpacity: 0.87
+    property real alloyOutlineStrength: 0.65
+    property bool alloyWidgetOutlines: true
     property var alloyActivities: []
     property string alloyNote: ""
     property bool alloyQuietRecording: false

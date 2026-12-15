@@ -40,8 +40,13 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Explicit save/restore/clear for already-running, uniquely matched windows; optional workspace moves, private state file, no app relaunch or ambiguous matches.
 - Added mockable matching tests. No replacement of the existing special-workspace scratchpad or overview.
 
+## Appearance controls
+- Scoped Alloy glass toggle, opacity, outline strength and widget outlines; defaults do not overwrite the legacy global glass settings used by protected interfaces.
+- Validated appearance JSON import/export text workflow. Only the four Alloy style settings are shared.
+- Integrated apps opt into Alloy glass without changing the window overview.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, full activity restoration, general automation rules, advanced snapping, theme export/import, detailed privacy/network inspection, full app/session restoration, named scratchpads, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, full activity restoration, general automation rules, advanced snapping, detailed privacy/network inspection, full app/session restoration, named scratchpads, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.

@@ -44,9 +44,9 @@ Item {
         id: notifCard
         anchors.fill: parent
         radius: m3.cPanel(14)
-        color: globalState.glassMode ? ga(pal.alloySurface, 0.87) : pal.alloySurface
+        color: globalState.alloyGlassEnabled ? ga(pal.alloySurface, globalState.alloyGlassOpacity) : pal.alloySurface
         border.width: 1
-        border.color: ga(pal.alloyOutline, 0.65)
+        border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength)
 
         ColumnLayout {
             anchors.fill: parent
@@ -159,7 +159,7 @@ Item {
                                 isFirst: index === 0
                                 isLast: index === notifRepeater.count - 1
                                 edgeRadius: m3.cPanel(10)
-                                cardColor: globalState.glassMode ? ga(pal.alloyRaised, 0.87) : pal.alloyRaised
+                                cardColor: globalState.alloyGlassEnabled ? ga(pal.alloyRaised, globalState.alloyGlassOpacity) : pal.alloyRaised
                                 maxRadius: m3.cPanel(8)
                                 hoverColor: pal.alloyRaised
                                 textColor: pal.alloyText

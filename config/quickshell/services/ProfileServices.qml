@@ -99,6 +99,10 @@ PrefsServices {
 
     function stripProfileGlobals(o) {
         if (!o) return o;
+        delete o.alloyGlassEnabled;
+        delete o.alloyGlassOpacity;
+        delete o.alloyOutlineStrength;
+        delete o.alloyWidgetOutlines;
         delete o.alloyNote;
         delete o.alloyQuietRecording;
         delete o.alloyActivities;

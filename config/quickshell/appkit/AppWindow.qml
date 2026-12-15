@@ -26,7 +26,7 @@ Window {
     default property alias appContent: appBody.data
     Item { id: appBody; anchors.fill: parent }
 
-    readonly property bool   glass: gs ? gs.glassMode : false
+    readonly property bool   glass: gs ? (gs.alloyGlassEnabled !== undefined ? gs.alloyGlassEnabled : gs.glassMode) : false
     readonly property bool   light: gs ? gs.colorMode === "light" : false
     readonly property bool   themeSwitching: colors ? colors.switching === true : false
     readonly property real   fs:    gs ? gs.fontScale : 1

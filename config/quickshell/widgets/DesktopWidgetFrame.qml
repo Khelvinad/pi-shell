@@ -12,11 +12,11 @@ Item {
         z: -1
         anchors.fill: parent
         anchors.margins: desktopWidgetLayer.widgetGap
-        visible: dwf.alloyOutlineEnabled && dwf.shownOn
+        visible: dwf.alloyOutlineEnabled && globalState.alloyWidgetOutlines && dwf.shownOn
         color: "transparent"
         radius: m3.cWidget(12)
         border.width: 1
-        border.color: Qt.rgba(pal.alloyOutline.r, pal.alloyOutline.g, pal.alloyOutline.b, 0.72)
+        border.color: Qt.rgba(pal.alloyOutline.r, pal.alloyOutline.g, pal.alloyOutline.b, globalState.alloyOutlineStrength)
     }
     readonly property bool shownOn: dwOn && globalState.prefsLoaded
     visible: shownOn || opacity > 0.01
