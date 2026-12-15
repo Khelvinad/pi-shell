@@ -22,7 +22,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: fm.px(40)
             height: width
-            radius: fm.rc(fm.px(14))
+            radius: fm.rc(fm.px(8))
+            border.width: 1; border.color: fm.ga(fm.cMuted, fm.alloyLine * 0.55)
             color: fm.cPrimCont
             Glyph { anchors.centerIn: parent; text: "folder_open"; size: fm.px(22); color: fm.m3OnPrimCont }
         }
@@ -59,7 +60,8 @@ Item {
             readonly property bool cur: index === fm.curTab
             width: tabStrip.tabW
             height: tabStrip.height
-            radius: fm.rc(height / 2)
+            radius: fm.rc(fm.px(8))
+            border.width: td.cur ? 1 : 0; border.color: fm.ga(fm.cMuted, fm.alloyLine * 0.65)
             color: tdDrop.containsDrag ? fm.selStrong
                  : td.cur ? fm.cSecCont
                  : (tdHov.hovered ? fm.ga(fm.cOnSurface, 0.08) : "transparent")

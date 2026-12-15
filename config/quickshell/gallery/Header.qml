@@ -51,7 +51,8 @@ Item {
             visible: gal.page === "photos" && !gal.selecting
             Layout.preferredHeight: gal.px(36)
             Layout.preferredWidth: fbRow.width + gal.px(26)
-            radius: gal.rc(height / 2)
+            radius: gal.rc(gal.px(8))
+            border.width: 1; border.color: gal.ga(gal.cMuted, gal.alloyLine * 0.55)
             color: fbHov.hovered || gal.filterMenu ? Qt.lighter(gal.trackCol, 1.6) : gal.trackCol
             Row {
                 id: fbRow

@@ -13,7 +13,6 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Services.Notifications
-import "backend"
 import "ui"
 import "theme"
 import "i18n"
@@ -30,7 +29,6 @@ import "gaming"
 import "desktop"
 import "colorpick"
 import "fontstore"
-import "../windows"
 
 ShellServices {
     readonly property var toastShadowRoot: toastShadowWindow.toastShadowRoot

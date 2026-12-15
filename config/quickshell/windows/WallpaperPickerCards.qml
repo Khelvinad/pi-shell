@@ -73,7 +73,7 @@ Repeater {
         Rectangle {
             id: wpCardMask
             anchors.fill: parent
-            radius: m3.cPanel(18)
+            radius: m3.cPanel(12)
             color: "#FFFFFF"
             visible: false
             layer.enabled: wpCardDelegate.wpRoundingEnabled
@@ -82,9 +82,9 @@ Repeater {
         Rectangle {
             id: wpCardBg
             anchors.fill: parent
-            radius: m3.cPanel(18)
+            radius: m3.cPanel(12)
             clip: !wpCardDelegate.wpRoundingEnabled
-            color: globalState.glassMode ? ga(wpCardRepeater.surfaceHigh, 0.65) : wpCardRepeater.surfaceHigh
+            color: globalState.alloyGlassEnabled ? ga(pal.alloyHigh, globalState.alloyGlassOpacity) : pal.alloyHigh
             readonly property bool isAppliedWp: wpCardDelegate.wpData !== undefined && wpCardDelegate.wpData
             && wpCardDelegate.wpData.path === globalState.currentWallpaper
 
@@ -128,8 +128,8 @@ Repeater {
             }
 
             Rectangle {
-                anchors.fill: parent; anchors.margins: 2; radius: m3.cPanel(16)
-                color: globalState.glassMode ? ga(wpCardRepeater.surfaceElevated, 0.6) : wpCardRepeater.surfaceElevated
+                anchors.fill: parent; anchors.margins: 2; radius: m3.cPanel(10)
+                color: globalState.alloyGlassEnabled ? ga(pal.alloyRaised, globalState.alloyGlassOpacity) : pal.alloyRaised
                 opacity: wpCardImgCrop.status !== Image.Ready ? 1 : 0
                 Behavior on opacity { M3NumberAnim {} }
                 Text {
@@ -216,7 +216,7 @@ Repeater {
         Rectangle {
             id: wpCardShade
             anchors.fill: parent
-            radius: m3.cPanel(18)
+            radius: m3.cPanel(12)
             color: "#000000"
             opacity: wpCardDelegate.targetShade
             Behavior on opacity { M3NumberAnim {} }
@@ -224,7 +224,7 @@ Repeater {
         Rectangle {
             id: wpCardBorder
             anchors.fill: parent
-            radius: m3.cPanel(18)
+            radius: m3.cPanel(12)
             color: "transparent"
             border.color: wpCardBg.isAppliedWp ? wpCardRepeater.primaryVar
             : wpCardDelegate.isCenter ? Qt.rgba(1,1,1,0.22) : Qt.rgba(1,1,1,0.08)

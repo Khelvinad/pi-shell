@@ -74,11 +74,11 @@ Item {
             readonly property bool act: mp.view === "playlist" && mp.viewArg === modelData.id
             Spring { mp: sidebar.mp; id: spdSel; token: "spatialFast"; eps: 0.002; target: spd.act ? 1 : 0 }
             Spring { mp: sidebar.mp; id: spdHovS; token: "effectsFast"; target: spdMa.containsMouse ? 1 : 0 }
-            Rectangle { anchors.fill: parent; radius: mp.rc(mp.px(30)); color: mp.cOnSurface; opacity: 0.08 * Math.max(0, spdHovS.value) }
+            Rectangle { anchors.fill: parent; radius: mp.rc(mp.px(10)); color: mp.cOnSurface; opacity: 0.08 * Math.max(0, spdHovS.value) }
             Rectangle {
                 height: parent.height
                 width: parent.width * Math.max(0, spdSel.value)
-                radius: mp.rc(mp.px(30))
+                radius: mp.rc(mp.px(10))
                 color: mp.m3SecCont
                 visible: spdSel.value > 0.01
             }

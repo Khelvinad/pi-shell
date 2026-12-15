@@ -112,6 +112,10 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Magnet queries can use the native read-only IPC implementation with the original socket path as fallback.
 - Portal requests enter a single fallback phase; late shell checks cannot start duplicate GTK file dialogs. The Python D-Bus portal is not rewritten.
 
+## Remaining app styling and checkout imports
+- File explorer tabs/sidebar, gallery filter, editor header/search pane, music playlist selection and dialog, and wallpaper-picker cards now use compact outlines and the existing adaptive Alloy surfaces. Navigation and content layout are unchanged.
+- Removed two unresolved directory imports from shell.qml. CI checks the quoted relative imports in changed QML files before parsing them; this does not establish runtime type or binding correctness.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, additional automation triggers/actions, automatic drag-to-screen-zone placement, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

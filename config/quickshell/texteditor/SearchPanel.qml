@@ -15,6 +15,7 @@ Rectangle {
     anchors.bottom: parent.bottom
     width: Math.min(ed.px(360), parent.width * 0.45)
     color: ed.bgGutter
+    border.width: 1; border.color: ed.ga(ed.cMuted, ed.alloyLine * 0.45)
     Rectangle { width: 1; height: parent.height; color: ed.lineCol }
 
     Column {

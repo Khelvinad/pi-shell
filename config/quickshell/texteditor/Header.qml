@@ -15,7 +15,8 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: ed.px(34)
         height: width
-        radius: ed.rc(width / 2)
+        radius: ed.rc(ed.px(8))
+        border.width: 1; border.color: ed.ga(ed.cMuted, ed.alloyLine * 0.55)
         color: ed.ga(ed.cPrimary, 0.18)
         Glyph { anchors.centerIn: parent; text: "edit_note"; size: ed.px(20); color: ed.cPrimary }
     }

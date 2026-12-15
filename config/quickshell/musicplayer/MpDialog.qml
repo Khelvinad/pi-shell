@@ -19,8 +19,9 @@ Item {
         anchors.centerIn: parent
         width: Math.min(parent.width - 40, mp.px(dlgLayer.k === "libdirs" ? 540 : 460))
         height: dlgCol.height + mp.px(48)
-        radius: mp.rc(mp.px(28))
-        color: mp.m3High
+        radius: mp.rc(mp.px(12))
+        color: mp.alloySurface(mp.m3High)
+        border.width: 1; border.color: mp.ga(mp.cMuted, mp.alloyLine * 0.65)
         scale: 0.82 + 0.18 * dlgS.value
         opacity: Math.min(1, Math.max(0, dlgO.value))
         enabled: mp.dlgKind !== ""

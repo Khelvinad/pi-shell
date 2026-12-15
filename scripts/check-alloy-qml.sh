@@ -17,6 +17,7 @@ failed=0
 while IFS= read -r -d '' path; do
     [[ "$path" == *.qml ]] || continue
     count=$((count+1))
+    if ! python3 scripts/check-qml-imports.py "$path"; then failed=1; fi
     if ! "$formatter" "$path" >/dev/null; then
         echo "QML parsing failed: $path" >&2
         failed=1

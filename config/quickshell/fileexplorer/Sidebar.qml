@@ -18,7 +18,8 @@ Rectangle {
         y: fm.px(4)
         width: Math.min(sidebar.width - fm.px(24), fabTxt.implicitWidth + fm.px(74))
         height: fm.px(56)
-        radius: fm.rc(fm.px(16))
+        radius: fm.rc(fm.px(9))
+        border.width: 1; border.color: fm.ga(fm.cMuted, fm.alloyLine * 0.55)
         color: fm.m3TerCont
         opacity: can ? 1 : 0.5
         Rectangle { anchors.fill: parent; radius: parent.radius; color: fm.m3OnTerCont; opacity: fabMa.pressed ? 0.12 : (fabMa.containsMouse ? 0.08 : 0) }
