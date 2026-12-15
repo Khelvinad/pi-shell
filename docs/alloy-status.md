@@ -55,8 +55,13 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Named layout files extend the default layout snapshot. Restore still matches already-running windows; it does not launch applications.
 - Timeline can reveal all snoozed notifications early; disabling the archive exits its view.
 
+## Scratchpads and privacy
+- Named special workspaces can be populated, toggled and released from Activity settings. The original unnamed scratchpad and all existing keybindings are untouched.
+- Privacy settings now offer an explicit, read-only snapshot of local listening sockets. No background network scanner or privileged process lookup.
+- Added unit tests for scratchpad command validation and window matching.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, full activity restoration, general automation rule builder, snapping overlays, detailed privacy/network inspection, full app/session restoration, named scratchpads, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, full activity restoration, general automation rule builder, snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.

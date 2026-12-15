@@ -10,6 +10,43 @@ Item {
     anchors.fill: parent
     property string message: ""
     property string layoutResult: ""
+    property string scratchResult: ""
+    property var scratchWindows: []
+    Process {
+        id: scratchProcess
+        property string action: "list"
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (scratchProcess.action === "list") {
+                    try {
+                        var rows = JSON.parse(text);
+                        activity.scratchWindows = Array.isArray(rows) ? rows : [];
+                        activity.scratchResult = activity.scratchWindows.length ? "Select a window." : "No eligible windows.";
+                    } catch (e) { activity.scratchWindows = []; activity.scratchResult = "Unable to list windows."; }
+                } else activity.scratchResult = text.trim();
+            }
+        }
+        onExited: (code, status) => {
+            if (code !== 0 && !activity.scratchResult) activity.scratchResult = "Scratchpad operation failed.";
+        }
+    }
+    function scratchAction(action) {
+        if (scratchProcess.running) return;
+        var name = scratchName.text.trim();
+        if (action !== "list" && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/.test(name)) {
+            scratchResult = "Enter a scratchpad name using letters, numbers, hyphens or underscores."; return;
+        }
+        var selected = scratchWindows[scratchChoice.currentIndex];
+        if ((action === "store" || action === "release") && !selected) { scratchResult = "Select a window first."; return; }
+        var args = ["python3", Quickshell.env("HOME") + "/.config/hypr/scripts/alloy_scratchpad.py", action];
+        if (action !== "list") args.push("--name", name);
+        if (action === "store" || action === "release") args.push("--address", selected.address);
+        scratchResult = "";
+        scratchProcess.action = action;
+        scratchProcess.command = args;
+        scratchProcess.running = true;
+    }
     Process {
         id: layoutProcess
         running: false
@@ -132,6 +169,25 @@ Item {
                 EButton { text: "Clear snapshot"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("clear", false) }
             }
             EText { text: activity.layoutResult; visible: text !== ""; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+        }
+        ESection {
+            title: "Named scratchpads"
+            subtitle: "Move a selected existing window to a named special workspace. Toggle it on demand or return it to the current normal workspace. Your existing Super+S scratchpad is unchanged."
+            TextField { id: scratchName; Layout.fillWidth: true; maximumLength: 32; placeholderText: "Scratchpad name"; enabled: !scratchProcess.running }
+            ComboBox {
+                id: scratchChoice
+                Layout.fillWidth: true
+                model: activity.scratchWindows.map(function(w) { return w.title + " · " + w.workspace; })
+                enabled: !scratchProcess.running && activity.scratchWindows.length > 0
+            }
+            Flow {
+                Layout.fillWidth: true; spacing: 8
+                EButton { text: "Refresh windows"; enabled: !scratchProcess.running; onClicked: activity.scratchAction("list") }
+                EButton { text: "Store"; enabled: !scratchProcess.running && scratchChoice.currentIndex >= 0; onClicked: activity.scratchAction("store") }
+                EButton { text: "Toggle"; enabled: !scratchProcess.running; onClicked: activity.scratchAction("toggle") }
+                EButton { text: "Release"; enabled: !scratchProcess.running && scratchChoice.currentIndex >= 0; onClicked: activity.scratchAction("release") }
+            }
+            EText { text: activity.scratchResult; Layout.fillWidth: true; wrapMode: Text.WordWrap }
         }
         ESection {
             title: "Quick notes"
