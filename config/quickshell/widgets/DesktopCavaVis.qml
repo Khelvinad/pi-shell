@@ -49,7 +49,9 @@ Item {
             property bool wasSilent: false
             property color col: pal.primary
             property string style: globalState.desktopCavaStyle
-            onCavaDataChanged: requestPaint()
+            // The wave timer already drives animation at 30 Hz.
+            onCavaDataChanged: if (cavaRoot.visible && !waveTick.running) requestPaint()
+            onVisibleChanged: if (visible) { wasSilent = false; requestPaint(); }
             onColChanged: { wasSilent = false; requestPaint(); }
             onStyleChanged: { wasSilent = false; requestPaint(); }
             onWidthChanged: { wasSilent = false; requestPaint(); }
@@ -67,6 +69,7 @@ Item {
             onBarGapChanged: { wasSilent = false; requestPaint(); }
 
             Timer {
+                id: waveTick
                 interval: 33; repeat: true
                 running: cavaRoot.visible && globalState.desktopCavaStyle === "wave" && globalState.mediaStatus === "Playing"
                 onTriggered: cavaCanvas.requestPaint()
@@ -120,7 +123,8 @@ Item {
             onPaint: {
                 var ctx = getContext("2d");
                 if (!ctx || width <= 0 || height <= 0) return;
-                var res = CavaPaint.smooth(globalState.desktopCavaBars, smoothVals);
+                if (!cavaRoot.visible) return;
+                var res = CavaPaint.smooth(cavaData, smoothVals);
                 smoothVals = res.vals;
                 var silent = res.silent;
                 if (silent && wasSilent) return;

@@ -60,6 +60,11 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Privacy settings now offer an explicit, read-only snapshot of local listening sockets. No background network scanner or privileged process lookup.
 - Added unit tests for scratchpad command validation and window matching.
 
+## Integrated app and system surface pass
+- File explorer, gallery, editor and music window surfaces now honor the shared Alloy opacity. Three app roots have adaptive outlines.
+- Lock/greeter password surfaces, polkit and screenshot toolbar use the new visual language. Authentication and password input logic unchanged.
+- Desktop CAVA wave animation uses one repaint driver while playing, and data-driven painting otherwise. Hidden desktop visualizer skips drawing. Actual savings require local measurement.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, full activity restoration, general automation rule builder, snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

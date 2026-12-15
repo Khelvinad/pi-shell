@@ -70,16 +70,16 @@ Item {
         width: Math.max(0, gpw.width - gpw.goW - gpw.gap)
         clip: true
         implicitHeight: pwBarCol.implicitHeight + 20
-        topLeftRadius:     m3.cLock(height / 2)
-        bottomLeftRadius:  m3.cLock(height / 2)
+        topLeftRadius:     m3.cLock(Math.min(12, height / 2))
+        bottomLeftRadius:  m3.cLock(Math.min(12, height / 2))
         topRightRadius:    gpw.innerRadius
         bottomRightRadius: gpw.innerRadius
         color: {
-            var c = gpw.failed ? pal.errorCont : containerDark(pal.secondaryCont);
-            return globalState.glassMode ? ga(c, 0.6) : c;
+            var c = gpw.failed ? pal.errorCont : pal.surface;
+            return globalState.glassMode ? ga(c, 0.87) : c;
         }
-        border.color: gpw.checking ? pal.primary : gpw.failed ? pal.error : "transparent"
-        border.width: (gpw.checking || gpw.failed) ? 1.5 : 0
+        border.color: gpw.checking ? pal.primary : gpw.failed ? pal.error : pal.muted
+        border.width: (gpw.checking || gpw.failed) ? 1.5 : 1
         Behavior on color        { M3ColorAnim {} }
         Behavior on border.color { M3ColorAnim {} }
 

@@ -93,18 +93,18 @@ Item {
         opacity: lockPwArea.absorbByEdit ? 0 : 1
         Behavior on opacity { M3NumberAnim {} }
         implicitHeight: pwBarCol.implicitHeight + 20
-        topLeftRadius:     m3.cLock(height / 2)
-        bottomLeftRadius:  m3.cLock(height / 2)
+        topLeftRadius:     m3.cLock(Math.min(12, height / 2))
+        bottomLeftRadius:  m3.cLock(Math.min(12, height / 2))
         topRightRadius:    lockPwArea.innerRadius
         bottomRightRadius: lockPwArea.innerRadius
         color: {
-            var c = lockState.failed ? pal.errorCont : containerDark(pal.secondaryCont);
-            return globalState.glassMode ? ga(c, 0.6) : c;
+            var c = lockState.failed ? pal.errorCont : pal.alloySurface;
+            return globalState.alloyGlassEnabled ? ga(c, Math.max(0.87, globalState.alloyGlassOpacity)) : c;
         }
         border.color: lockState.checking ? pal.primary
         : lockState.failed   ? pal.error
-        :                      "transparent"
-        border.width: (lockState.checking || lockState.failed) ? 1.5 : 0
+        :                      ga(pal.alloyOutline, globalState.alloyOutlineStrength)
+        border.width: (lockState.checking || lockState.failed) ? 1.5 : 1
         Behavior on color        { M3ColorAnim {} }
         Behavior on border.color { M3ColorAnim {} }
 

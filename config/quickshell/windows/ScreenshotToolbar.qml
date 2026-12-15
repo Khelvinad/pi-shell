@@ -16,10 +16,10 @@ Rectangle {
     : (roomAbove ? shot.sy - gap - height : shot.sy + shot.sh - height - gap)
     width: shotBarRow.implicitWidth + 16
     height: 52
-    radius: m3.cPanel(26)
-    color: globalState.glassMode ? ga(pal.surfaceHigh, 0.94) : pal.surfaceHigh
+    radius: m3.cPanel(12)
+    color: globalState.alloyGlassEnabled ? ga(pal.alloyHigh, Math.max(0.92, globalState.alloyGlassOpacity)) : pal.alloyHigh
     border.width: 1
-    border.color: ga(pal.colorOnSurface, 0.08)
+    border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength)
     opacity: visible ? 1 : 0
     property real slide: 0
     transform: Translate { y: shotBar.slide }

@@ -27,6 +27,9 @@ Window {
     Item { id: appBody; anchors.fill: parent }
 
     readonly property bool   glass: gs ? (gs.alloyGlassEnabled !== undefined ? gs.alloyGlassEnabled : gs.glassMode) : false
+    readonly property real alloyOpacity: gs && gs.alloyGlassOpacity !== undefined ? gs.alloyGlassOpacity : 0.87
+    readonly property real alloyLine: gs && gs.alloyOutlineStrength !== undefined ? gs.alloyOutlineStrength : 0.65
+    function alloySurface(c) { return glass ? ga(c, alloyOpacity) : c; }
     readonly property bool   light: gs ? gs.colorMode === "light" : false
     readonly property bool   themeSwitching: colors ? colors.switching === true : false
     readonly property real   fs:    gs ? gs.fontScale : 1

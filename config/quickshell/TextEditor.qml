@@ -51,7 +51,7 @@ AppWindow {
 
     readonly property string monoFont: gs && gs.fontMono ? gs.fontMono : "monospace"
 
-    readonly property color bgWindow:  glass ? ga(cSurface, 0.6) : cSurface
+    readonly property color bgWindow:  alloySurface(cSurface)
     readonly property color bgEditor:  glass ? ga(cdark(cSecCont), 0.6) : cdark(cSecCont)
     readonly property color bgGutter:  light ? Qt.rgba(0, 0, 0, 0.03) : Qt.rgba(0, 0, 0, 0.16)
     readonly property color bgField:   ga(cOnSurfVar, light ? 0.09 : 0.075)
@@ -311,6 +311,8 @@ AppWindow {
         id: rootBg
         anchors.fill: parent
         color: ed.bgWindow
+        border.width: 1
+        border.color: ed.ga(ed.cMuted, ed.alloyLine * 0.55)
         Behavior on color { ColorAnimation { duration: ed.themeSwitching ? 0 : 220; easing.type: Easing.OutCubic } }
         clip: true
 

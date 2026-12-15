@@ -56,7 +56,7 @@ AppWindow {
     readonly property color m3OnPrimCont: light ? mixc(cPrimary, "#000000", 0.6) : mixc(cPrimary, "#ffffff", 0.55)
     readonly property color m3TerCont: mixc(cSurface, cTertiary, light ? 0.3 : 0.32)
     readonly property color m3OnTerCont: light ? mixc(cTertiary, "#000000", 0.6) : mixc(cTertiary, "#ffffff", 0.55)
-    readonly property color bgWindow:  glass ? ga(m3Cont, 0.6) : m3Cont
+    readonly property color bgWindow:  alloySurface(m3Cont)
     readonly property color bgPane:    glass ? ga(cSurface, 0.55) : cSurface
     readonly property color bgSide:    "transparent"
     readonly property real  topH:      px(72)
@@ -469,6 +469,8 @@ AppWindow {
         id: rootBg
         anchors.fill: parent
         color: fm.bgWindow
+        border.width: 1
+        border.color: fm.ga(fm.cMuted, fm.alloyLine * 0.55)
         Behavior on color { ColorAnimation { duration: fm.themeSwitching ? 0 : 220; easing.type: Easing.OutCubic } }
         clip: true
 

@@ -5,7 +5,7 @@ import "../theme"
 AppWindow {
     readonly property alias shp: shp
 
-    readonly property color bgWindow:  glass ? ga(m3Cont, 0.6) : m3Cont
+    readonly property color bgWindow:  alloySurface(m3Cont)
     function lumOf(c) { if (typeof c === "string") c = Qt.tint(c, "transparent"); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; }
     readonly property color cDarkest: {
         var cs = [cSurface, cSurfElev, cSurfHigh, cSurfPop, cSurfVar, cPrimCont, cSecCont, cMutedDeep];

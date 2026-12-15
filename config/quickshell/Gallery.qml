@@ -51,7 +51,7 @@ AppWindow {
         Qt.callLater(function () { keyCatcher.forceActiveFocus(); });
     }
 
-    readonly property color bgWindow: glass ? ga(cSurface, 0.6) : cSurface
+    readonly property color bgWindow: alloySurface(cSurface)
     readonly property color bgCont:   glass ? ga(cdark(cSecCont), 0.6) : cdark(cSecCont)
     readonly property color bgPop:    glass ? ga(cSurfHigh, 0.97) : cSurfHigh
     readonly property color hovCol:   ga(cOnSurfVar, 0.10)
@@ -269,6 +269,8 @@ AppWindow {
         id: rootBg
         anchors.fill: parent
         color: gal.bgWindow
+        border.width: 1
+        border.color: gal.ga(gal.cMuted, gal.alloyLine * 0.55)
         Behavior on color { ColorAnimation { duration: gal.themeSwitching ? 0 : 220; easing.type: Easing.OutCubic } }
         clip: true
 

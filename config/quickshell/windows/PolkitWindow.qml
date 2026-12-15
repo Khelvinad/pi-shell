@@ -82,8 +82,10 @@ PanelWindow {
             anchors.centerIn: parent
             width: Math.min(parent.width - 48, 460)
             height: pkCol.implicitHeight + 56
-            radius: m3.cPanel(36)
-            color: globalState.glassMode ? ga(pal.surfacePop, 0.92) : pal.surfacePop
+            radius: m3.cPanel(14)
+            color: globalState.alloyGlassEnabled ? ga(pal.alloyPop, Math.max(0.92, globalState.alloyGlassOpacity)) : pal.alloyPop
+            border.width: 1
+            border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength)
             opacity: Math.min(1, pkFade.value)
             scale: 0.9 + 0.1 * pkProg.value
             enabled: pkWin.shown
