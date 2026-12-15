@@ -30,8 +30,14 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Clipboard text search and bounded pinned entries using existing local history persistence. Clear all still clears pins; lowering history limit may evict pins.
 - Notification timeline defaults to individual entries; optional group-by-app toggle.
 
+## Backend pass
+- Infinite desktop read-only queries now prefer direct Hyprland IPC; the prior hyprctl path remains the fallback.
+- Idle parallax sender waits on an event rather than waking at 120 Hz indefinitely. Active rate remains capped at 120 Hz.
+- Rust cdylib implements the bounded read-only query protocol, enabled only with an explicit PI_CORE_LIB path. The Python input/magnet/zoom daemon is still required. No claim of measured memory savings.
+- Added Python and Rust unit tests (not run on the GitHub branch in this environment).
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, other widget variants, full activity restoration, general automation rules, advanced snapping, theme export/import, detailed privacy/network inspection, session restoration, scratchpads, Rust migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, full activity restoration, general automation rules, advanced snapping, theme export/import, detailed privacy/network inspection, session restoration, scratchpads, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.

@@ -11,6 +11,7 @@ from evdev import InputDevice, list_devices, ecodes
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hypr_ipc import move_window_exact_lua, batch_async
 from zoom_canvas import CanvasZoom
+from alloy_query import query_json
 from window_magnet import WindowMagnet, ResizeMagnet
 RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"  # per-user; /tmp is shared between users
 
@@ -95,15 +96,20 @@ def notify_parallax(dx, dy):
 # float deltas at a fixed 120 Hz instead.
 _plx_x = 0.0
 _plx_y = 0.0
+_parallax_wake = threading.Event()
 
 def parallax_sender():
     global _plx_x, _plx_y
     while True:
+        # No periodic 120 Hz wakeups while idle. Producers set the event under
+        # the same lock as the accumulator; clearing it cannot lose an update.
+        _parallax_wake.wait()
         time.sleep(1 / 120)
         with lock:
             x, y = _plx_x, _plx_y
             _plx_x = 0.0
             _plx_y = 0.0
+            _parallax_wake.clear()
         if x or y:
             notify_parallax(round(x, 2), round(y, 2))
 
@@ -160,8 +166,7 @@ def _logical_bounds(m):
 
 def get_monitor_bounds():
     try:
-        r = subprocess.run(['hyprctl', 'monitors', '-j'], capture_output=True, text=True, timeout=0.1)
-        monitors = json.loads(r.stdout)
+        monitors = query_json("monitors")
         if monitors:
             for m in monitors:
                 if m.get('focused', False):
@@ -183,8 +188,7 @@ def get_cached_scale():
         return _scale_cache
     _scale_checked = now
     try:
-        r = subprocess.run(['hyprctl', 'monitors', '-j'], capture_output=True, text=True, timeout=0.1)
-        for m in json.loads(r.stdout):
+        for m in query_json("monitors"):
             if m.get('focused', False):
                 _scale_cache = float(m.get('scale') or 1.0)
                 break
@@ -194,16 +198,14 @@ def get_cached_scale():
 
 def get_floating_windows(workspace_id):
     try:
-        r = subprocess.run(['hyprctl', 'clients', '-j'], capture_output=True, text=True, timeout=0.1)
-        return [w for w in json.loads(r.stdout)
+        return [w for w in query_json("clients")
                 if w.get('floating') and w.get('workspace', {}).get('id') == workspace_id]
     except Exception:
         return []
 
 def get_focused_window():
     try:
-        r = subprocess.run(['hyprctl', 'activewindow', '-j'], capture_output=True, text=True, timeout=0.1)
-        return json.loads(r.stdout)
+        return query_json("activewindow")
     except Exception:
         return None
 
@@ -267,9 +269,7 @@ def monitor_window_drag():
                     pan_dy /= s
 
                     if pan_dx or pan_dy:
-                        r = subprocess.run(['hyprctl', 'activeworkspace', '-j'],
-                                           capture_output=True, text=True, timeout=0.1)
-                        pan_other_windows(dragged_addr, int(pan_dx), int(pan_dy), json.loads(r.stdout)['id'])
+                        pan_other_windows(dragged_addr, int(pan_dx), int(pan_dy), query_json("activeworkspace")['id'])
                 else:
                     dragged_addr = None
 
@@ -405,6 +405,8 @@ def mouse_reader_device(path):
                     elif code == REL_Y:
                         acc_y += value * speed * sign
                         _plx_y += value * speed * sign / sc
+                    if code in (REL_X, REL_Y) and value:
+                        _parallax_wake.set()
                 else:
                     acc_x = 0.0
                     acc_y = 0.0
@@ -464,9 +466,7 @@ def get_cached_workspace_id():
     now = time.time()
     if _cached_workspace_id is None or (now - _last_workspace_check) > WORKSPACE_CACHE_TTL:
         try:
-            r = subprocess.run(['hyprctl', 'activeworkspace', '-j'],
-                               capture_output=True, text=True, timeout=0.1)
-            _cached_workspace_id = json.loads(r.stdout)['id']
+            _cached_workspace_id = query_json("activeworkspace")['id']
             _last_workspace_check = now
         except Exception:
             pass
@@ -557,6 +557,8 @@ while True:
         with lock:
             _plx_x += dx
             _plx_y += dy
+            if dx or dy:
+                _parallax_wake.set()
 
     # drag and glide share the remainder so windows travel exactly as far as the parallax
     rem_x += dx
