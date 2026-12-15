@@ -78,6 +78,10 @@ This branch is experimental and not ready to replace a daily session. Main remai
 ## Launcher hardening
 - File search uses a positional shell argument for the search pattern, prunes node_modules directories, and passes selected paths directly to Kitty/Yazi instead of interpreting file names as shell code. Launcher layout and file-opening workflow unchanged.
 
+## Explicit app restoration
+- Named saved layouts can request reopening missing installed apps via unique desktop-entry ID or StartupWMClass matches. Already-running and ambiguous applications are skipped; up to 16 launches per explicit request. No stored shell commands or automatic startup.
+- Window geometry restoration remains a separate operation once apps are ready. Reopening specific documents or browser tabs and automatic workspace placement for newly launched apps are not supported.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, full activity restoration, additional automation triggers/actions, snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

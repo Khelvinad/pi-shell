@@ -206,7 +206,7 @@ Item {
         }
         ESection {
             title: "Window layout"
-            subtitle: "Save named layouts of already-running, uniquely matched windows. Does not reopen apps or documents. The local snapshots contain window titles; clear them when no longer needed."
+            subtitle: "Save named layouts. Reopen missing applications explicitly, then restore uniquely matched window positions. Application documents and ambiguous matches cannot be restored. The local snapshots contain window titles."
             TextField {
                 id: layoutName
                 Layout.fillWidth: true; maximumLength: 48
@@ -218,6 +218,7 @@ Item {
             Flow {
                 Layout.fillWidth: true; spacing: 8
                 EButton { text: "Save layout"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("save", false) }
+                EButton { text: "Reopen missing apps"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("reopen", false) }
                 EButton { text: "Restore layout"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("restore", moveWorkspaces.checked) }
                 EButton { text: "Clear snapshot"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("clear", false) }
             }

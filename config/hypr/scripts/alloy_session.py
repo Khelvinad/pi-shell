@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Save and restore layouts of already running Hyprland windows.
 
-No application launch, title matching across different classes, shell expansion,
-or automatic restoration. Fullscreen, special and pinned windows are excluded.
+Explicit reopen mode launches only uniquely matched installed desktop entries.
+No automatic restoration, shell expansion or document recovery. Fullscreen,
+special and pinned windows are excluded.
 """
 import argparse
 import json
@@ -13,6 +14,7 @@ import subprocess
 import tempfile
 from collections import Counter
 from alloy_query import query_json
+from alloy_apps import reopen
 from hypr_ipc import move_window_exact_lua, resize_window_exact_lua, desktop_lock
 
 ADDRESS = re.compile(r"0x[0-9a-fA-F]+\Z")
@@ -105,7 +107,7 @@ def save_file(path, entries):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("save", "restore", "clear"))
+    parser.add_argument("action", choices=("save", "restore", "clear", "reopen"))
     parser.add_argument("--move-workspaces", action="store_true",
                         help="also move matched windows across numbered workspaces")
     parser.add_argument("--name", default="", help="named layout; blank uses the original default snapshot")
@@ -126,6 +128,11 @@ def main():
         data = json.loads(path.read_text())
         if data.get("version") != 1 or not isinstance(data.get("windows"), list) or len(data["windows"]) > MAX:
             raise ValueError("invalid layout")
+        if args.action == "reopen":
+            entries = [r for r in data["windows"] if valid_saved(r)]
+            launched, failed = reopen(entries, query_json("clients"))
+            print(f"Requested {launched} app launches; {failed} failed. Restore layout separately once windows are ready.")
+            return 1 if failed else 0
         # Serialize with the existing canvas operations. Explicit restore only.
         with desktop_lock():
             operations = plan(data["windows"], query_json("clients"), args.move_workspaces)
