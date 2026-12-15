@@ -2,6 +2,18 @@ import QtQuick
 
 // Shell-wide state; each base type in the chain holds one domain
 PanelsState {
+    // Activity data is global, not part of a wallpaper snapshot.
+    property var alloyActivities: []
+    property string alloyNote: ""
+    property bool alloyQuietRecording: false
+    property double alloyFocusUntil: 0
+    property bool alloyFocusActive: alloyFocusUntil > 0
+    readonly property bool alloyEffectiveDnd: dndEnabled || alloyFocusActive || (alloyQuietRecording && recActive)
+    readonly property bool alloyPrivacyVisible: settingsOpen && settingsSection === "privacy"
+    function alloyStartFocus(minutes) {
+        alloyFocusUntil = Date.now() + Math.max(1, Math.min(120, minutes)) * 60000;
+    }
+    function alloyStopFocus() { alloyFocusUntil = 0; }
     property real desktopZoom: 1.0
     property bool desktopZoomBusy: false
     property bool deferredReady:     false

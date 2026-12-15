@@ -12,8 +12,16 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Standalone visual sandbox using the shared meter; no desktop services or system controls.
 - PID-aware, read-only CSV sampling.
 
+## Second implementation pass
+- Integrated app palette uses wallpaper-derived semantic surface roles, retaining the separate window-switcher implementation.
+- Settings shell, static home hero, live theme preview and links to existing appearance controls.
+- Activity page: named wallpaper/DND profiles, focus timer, recording-aware quiet policy and explicit-save local notes.
+- Privacy activity page reuses the watcher, including when the privacy bar module is off.
+- Live notification filtering; prototype-safe notification grouping.
+- New pages currently use English labels. This is not full localization or a complete redesign of all apps.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, other widget variants, activity profiles, automation rules, advanced snapping, theme studio, privacy center, notes, session restoration, scratchpads, focus mode, Rust migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, other widget variants, full activity restoration, general automation rules, advanced snapping, theme export/import, detailed privacy/network inspection, session restoration, scratchpads, Rust migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.

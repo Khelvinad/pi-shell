@@ -99,6 +99,9 @@ PrefsServices {
 
     function stripProfileGlobals(o) {
         if (!o) return o;
+        delete o.alloyNote;
+        delete o.alloyQuietRecording;
+        delete o.alloyActivities;
         delete o.pinnedApps;
         delete o.notificationSoundPath;
         delete o.notificationSoundVolume;

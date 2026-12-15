@@ -7,7 +7,7 @@ RecordingServices {
     Process {
         id: privWatchProcess
         property int failures: 0
-        readonly property bool wanted: globalState.deferredReady && globalState.moduleOnBars("privacy")
+        readonly property bool wanted: globalState.deferredReady && (globalState.moduleOnBars("privacy") || globalState.alloyPrivacyVisible)
         running: wanted
         onWantedChanged: { failures = 0; running = wanted; }
         stdinEnabled: true

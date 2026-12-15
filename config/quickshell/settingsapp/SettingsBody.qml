@@ -22,8 +22,10 @@ Item {
         y: 12
         width: parent.width - settingsSidebar.width - 12
         height: parent.height - 24
-        radius: m3.corner(32)
-        color: globalState.glassMode ? ga(pal.surface, 0.7) : pal.surface
+        radius: m3.corner(14)
+        color: globalState.glassMode ? ga(pal.alloySurface, 0.87) : pal.alloySurface
+        border.width: 1
+        border.color: ga(pal.alloyOutline, 0.65)
         Behavior on color { ColorAnimation { duration: m3.themeSwitching ? 0 : m3.durDefault } }
 
         SettingsHeader { id: settingsHeader }
@@ -46,6 +48,10 @@ Item {
         transform: Translate { y: setPgY.value }
 
         SettingsPageSlot { id: sdHomePageSlot; section: "home"; sourceComponent: Component { SettingsHomePage {} } }
+
+        SettingsPageSlot { section: "alloy"; sourceComponent: Component { AlloyThemePage {} } }
+        SettingsPageSlot { section: "activity"; sourceComponent: Component { AlloyActivityPage {} } }
+        SettingsPageSlot { section: "privacy"; sourceComponent: Component { AlloyPrivacyPage {} } }
 
         SettingsPageSlot { id: sdColorPageSlot; section: "color"; sourceComponent: Component { SettingsColorPage {} } }
 

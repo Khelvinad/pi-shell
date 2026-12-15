@@ -38,7 +38,7 @@ CoreServices {
 
     NotificationsBackend {
         id: notificationsBackend
-        dndEnabled: globalState.dndEnabled
+        dndEnabled: globalState.alloyEffectiveDnd
         soundPath: globalState.notificationSoundPath
         volume: globalState.notificationSoundVolume
         onNotificationReceived: (notification) => {

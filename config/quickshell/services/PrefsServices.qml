@@ -25,6 +25,13 @@ DesktopSettingsServices {
                 try {
                     var pd = JSON.parse(raw);
                     applyPrefsData(pd);
+                    globalState.alloyNote = typeof pd.alloyNote === "string" ? pd.alloyNote.slice(0, 16000) : "";
+                    globalState.alloyQuietRecording = pd.alloyQuietRecording === true;
+                    if (Array.isArray(pd.alloyActivities)) globalState.alloyActivities = pd.alloyActivities.filter(function(a) {
+                        return a && typeof a.name === "string" && a.name.trim() && typeof a.wallpaper === "string";
+                    }).slice(0, 20).map(function(a) {
+                        return { name: a.name.slice(0, 48), wallpaper: a.wallpaper, quiet: a.quiet === true };
+                    });
                     if (Array.isArray(pd.ncCcRows)) {
                         var seenK = Array.isArray(pd.ncCcKeysSeen) ? pd.ncCcKeysSeen
                         : ["bright", "vol", "mic", "wifi", "bt", "dark", "dnd", "term", "shot"];
@@ -184,6 +191,9 @@ DesktopSettingsServices {
 
     function savePrefs() {
         var obj = collectPrefs();
+        obj.alloyNote = globalState.alloyNote;
+        obj.alloyQuietRecording = globalState.alloyQuietRecording;
+        obj.alloyActivities = globalState.alloyActivities;
         prefsSaver._doSave(JSON.stringify(obj));
         profileStore.recordLive(obj);
     }

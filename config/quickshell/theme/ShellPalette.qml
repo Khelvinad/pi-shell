@@ -14,6 +14,11 @@ QtObject {
     // palette consumed by protected bar/launcher/overview components.
     readonly property color alloySurface: pick(roles.surface, gs.matSurface, "#FFFBFE", "#1C1B1F")
     readonly property color alloyRaised: pick(roles.surfaceElevated, gs.matSurfaceContainer, "#F3EDF7", "#2A2535")
+    readonly property color alloyHigh: pick(roles.surfaceHigh, gs.matSurfaceContainerHigh, "#ECE6F0", "#332E45")
+    readonly property color alloyPop: pick(roles.surfacePop, gs.matSurfaceContainerHighest, "#E6E0E9", "#3D3655")
+    readonly property color alloyDeep: pick(roles.surfaceDeep, gs.matSurfaceContainerLow, "#F7F2FA", "#1E1B26")
+    readonly property color alloyVariant: pick(roles.surfaceVar, gs.matSurfaceVariant, "#E7E0EC", "#49454F")
+    readonly property color alloyOutlineVariant: pick(roles.mutedDeep, gs.matOutlineVariant, "#CAC4D0", "#49454F")
     readonly property color alloyOutline: pick(roles.muted, gs.matOutline, "#79747E", "#8E8A93")
     readonly property color alloyText: pick(roles.colorOnSurface, gs.matOnSurface, "#1D1B20", "#E6E1E5")
     readonly property color alloySecondaryText: pick(roles.colorOnSurfVar, gs.matOnSurfaceVariant, "#49454F", "#CAC4D0")

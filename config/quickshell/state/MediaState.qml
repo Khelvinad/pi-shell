@@ -65,7 +65,7 @@ WindowsState {
     }
 
     function groupNotifications(vals) {
-        var groups = [], byKey = {};
+        var groups = [], byKey = Object.create(null);
         for (var i = 0; i < vals.length; i++) {
             var n = vals[i];
             if (!n) continue;

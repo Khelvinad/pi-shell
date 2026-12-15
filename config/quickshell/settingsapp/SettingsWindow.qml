@@ -27,7 +27,7 @@ Window {
         var n = inst;
         Qt.callLater(function() { globalState.closeAppExtra("settings", n); });
     }
-    title:   "Iridum Settings"
+    title:   "Pi Shell Settings"
     visible: winOpen && !colorPicker.hideSettings
     color:   "transparent"
     width:   1100
@@ -56,7 +56,7 @@ Window {
         id: settingsPopup
         anchors.fill: parent
         radius: 0
-        color: globalState.glassMode ? ga(pal.surfaceElevated, 0.6) : pal.surfaceElevated
+        color: globalState.glassMode ? ga(pal.alloyRaised, 0.87) : pal.alloyRaised
         Behavior on color { M3ColorAnim {} }
         clip:   true
 
@@ -85,6 +85,9 @@ Window {
         { id: "color",            icon: "\ue3b7", label: tr("sd_color"),      sub: tr("set_sub_color"),       group: "personal" },
         { id: "type",             icon: "\ue262", label: tr("sd_type"),       sub: tr("set_sub_type"),        group: "personal" },
         { id: "shapes",           icon: "\ue836", label: tr("sd_shapes"),     sub: tr("set_sub_shapes"),      group: "personal" },
+        { id: "alloy",            icon: "\ue3b7", label: "Theme studio", sub: "Wallpaper colors and Alloy controls", group: "personal" },
+        { id: "activity",         icon: "\ue8b8", label: "Activity", sub: "Profiles, focus, automation and notes", group: "desktop" },
+        { id: "privacy",          icon: "\ue8e8", label: "Privacy", sub: "Current camera and microphone activity", group: "system" },
         { id: "motion",           icon: "\ue71c", label: tr("sd_motion"),     sub: tr("set_sub_motion"),      group: "personal" },
         { id: "components",       icon: "\ue429", label: tr("sd_components"), sub: tr("set_sub_components"),  group: "personal" },
         { id: "windows",          icon: "\uf088", label: tr("settings_section_windows"), sub: tr("set_sub_windows"), group: "desktop", gap: true },

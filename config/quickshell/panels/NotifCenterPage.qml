@@ -17,7 +17,15 @@ Item {
         v.reverse();
         return v;
     }
-    property var _groups: globalState.groupNotifications(_notifs)
+    property string query: ""
+    property var _filtered: {
+        var q = query.trim().toLowerCase();
+        if (!q) return _notifs;
+        return _notifs.filter(function(n) {
+            return [n.appName, n.summary, n.body].some(function(v) { return String(v || "").toLowerCase().indexOf(q) >= 0; });
+        });
+    }
+    property var _groups: globalState.groupNotifications(_filtered)
     function _delayedCall(delayMs, fn) {
         var t = notifDelayTimerComp.createObject(notifPage, { interval: Math.max(0, delayMs) });
         if (!t) { fn(); return; }
@@ -85,6 +93,28 @@ Item {
                 }
             }
 
+            TextField {
+                Layout.fillWidth: true
+                visible: notifPage._notifs.length > 0
+                placeholderText: "Filter notifications"
+                font.family: globalState.fontSecondary
+                color: pal.alloyText
+                placeholderTextColor: pal.alloySecondaryText
+                onTextChanged: notifPage.query = text
+                background: Rectangle {
+                    radius: m3.cPanel(8)
+                    color: pal.alloyRaised
+                    border.width: 1
+                    border.color: pal.alloyOutline
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: notifPage._notifs.length > 0 && notifPage._filtered.length === 0
+                text: "No matching notifications"
+                color: pal.alloySecondaryText
+                font.family: globalState.fontSecondary
+            }
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true

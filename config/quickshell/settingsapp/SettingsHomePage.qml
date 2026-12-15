@@ -17,7 +17,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: Math.max(320, sdHeroCol.implicitHeight + 72)
-            radius: m3.corner(48)
+            radius: m3.corner(16)
             color: m3.primaryContainer
             clip: true
             AutoShape {
@@ -26,7 +26,7 @@ Item {
                 fill: m3.alpha(m3.primary, 0.28)
                 interval: 2200
                 spinStep: 60
-                running: sdHomePage.visible
+                running: false // Static artwork; no perpetual animation.
             }
             AutoShape {
                 width: 150; height: 150
@@ -35,14 +35,14 @@ Item {
                 fill: m3.tertiary
                 interval: 1500
                 morphToken: "spatialDefault"
-                running: sdHomePage.visible
+                running: false // Static artwork; no perpetual animation.
             }
             ColumnLayout {
                 id: sdHeroCol
                 x: 36; y: 32
                 width: Math.min(parent.width * 0.58, 560)
                 spacing: 12
-                EText { role: "labelLarge"; emph: true; text: "IRIDIUM SHELL · MATERIAL 3 EXPRESSIVE"; color: m3.inkPrimaryContainer; font.letterSpacing: 1.4; Layout.fillWidth: true; elide: Text.ElideRight }
+                EText { role: "labelLarge"; emph: true; text: "PI SHELL · ALLOY"; color: m3.inkPrimaryContainer; font.letterSpacing: 1.4; Layout.fillWidth: true; elide: Text.ElideRight }
                 EText { role: "displayMedium"; emph: true; text: tr("sd_home_title"); color: m3.inkPrimaryContainer; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 EText { role: "bodyLarge"; color: m3.inkPrimaryContainer; opacity: 0.85; text: tr("sd_home_body"); Layout.fillWidth: true; wrapMode: Text.WordWrap; lineHeightMode: Text.ProportionalHeight; lineHeight: 1.2 }
                 Flow {
@@ -98,7 +98,7 @@ Item {
                                         interval: 1400 + sdHomeCard.index * 230
                                         fill: sdHomeCard.index % 2 ? m3.tertiaryContainer : m3.primaryContainer
                                         morphToken: "spatialFast"
-                                        running: sdHomePage.visible
+                                        running: false // Static artwork; no perpetual animation.
                                     }
                                     Text { anchors.centerIn: parent; text: sdHomeCard.modelData.icon; font.family: "Material Symbols Rounded"; font.pixelSize: 22; color: sdHomeCard.index % 2 ? m3.inkTertiaryContainer : m3.inkPrimaryContainer }
                                 }
@@ -132,12 +132,12 @@ Item {
                                         visible: sdHomeCard.modelData.id === "components"
                                         spacing: 12
                                         ESwitch { checked: true; interactive: false; anchors.verticalCenter: parent.verticalCenter; scaleF: 0.8 }
-                                        EWavyLinear { width: 120; value: 0.6; anchors.verticalCenter: parent.verticalCenter; running: sdHomePage.visible }
+                                        EWavyLinear { width: 120; value: 0.6; anchors.verticalCenter: parent.verticalCenter; running: false // Static artwork; no perpetual animation. }
                                     }
                                     EWavyLinear {
                                         visible: sdHomeCard.modelData.id === "motion"
                                         width: parent.width; anchors.verticalCenter: parent.verticalCenter
-                                        indeterminate: true; running: sdHomePage.visible && visible
+                                        indeterminate: true; running: false // Static artwork; no perpetual animation. && visible
                                     }
                                 }
                         }

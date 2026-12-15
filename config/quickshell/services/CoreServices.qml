@@ -18,6 +18,13 @@ ShellRoot {
     property alias presetMatugen: presetMatugen
 
     GlobalState { id: globalState }
+    // One timer only while a focus session exists; DND preference itself is never overwritten.
+    Timer {
+        interval: 1000
+        repeat: true
+        running: globalState.alloyFocusActive
+        onTriggered: if (Date.now() >= globalState.alloyFocusUntil) globalState.alloyStopFocus()
+    }
 
     Timer {
         id: deferredStartTimer
