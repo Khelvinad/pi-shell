@@ -63,3 +63,6 @@ Use matched workloads and record PSS + SwapPss alongside RSS; missing values ind
 
 ## Acceptance before merging
 Verify the original launcher and bar arrangement, exact workspace overview, fonts, settings compatibility, controls and notifications (including DND, grouping, clear and reload), widget drag/resize, color modes and contrast. Compare CPU and memory on matching desktop workloads and test lock/authentication separately. The source edits have not been run in Hyprland here.
+
+## State protection
+Notification archive data is stored under XDG_STATE_HOME (or ~/.local/state) in a private atomic file, not in the repository. New preferences writes use private temporary files. These are local plaintext files, not encrypted storage.

@@ -162,7 +162,7 @@ DesktopSettingsServices {
     Process {
         id: prefsSaver
         command: ["bash", "-c",
-        "d=\"$HOME/.config/quickshell\"; mkdir -p \"$d\" && cat > \"$d/prefs.json.tmp\" && mv \"$d/prefs.json.tmp\" \"$d/prefs.json\""
+        "umask 077; d=\"$HOME/.config/quickshell\"; mkdir -p \"$d\" && t=$(mktemp \"$d/prefs.json.XXXXXX\") && { cat > \"$t\" && mv -f \"$t\" \"$d/prefs.json\" || { rm -f \"$t\"; exit 1; }; }"
         ]
         running: false
         stdinEnabled: true

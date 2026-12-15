@@ -9,35 +9,72 @@ CoreServices {
     property alias notificationSoundWatchProcess: notificationSoundWatchProcess
     property alias notificationsBackend: notificationsBackend
 
-    // Opt-in bounded archive, plain text summaries only; never retains bodies.
-    FileView {
-        id: alloyArchiveFile
-        path: Quickshell.env("HOME") + "/.config/quickshell/alloy-notifications.json"
-        blockLoading: true
-        atomicWrites: true
-        printErrors: false
+    // Private, opt-in archive; keep personal data outside the dotfiles tree.
+    property string alloyArchivePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/pi-shell/alloy-notifications.json"
+    property bool alloyArchiveCleared: false
+    property bool alloyArchivePending: false
+
+    Process {
+        id: alloyArchiveRead
+        command: ["bash", "-c", "test -f \"$1\" && head -c 262144 -- \"$1\"", "alloy-read", alloyArchivePath]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!globalState.alloyArchiveEnabled || alloyArchiveCleared) return;
+                try {
+                    var d = JSON.parse(text || "{}");
+                    if (d.version === 1 && Array.isArray(d.items)) {
+                        var old = d.items.filter(function(e) {
+                            return e && typeof e.app === "string" && typeof e.summary === "string" && typeof e.time === "number" && isFinite(e.time);
+                        }).slice(0, 100).map(function(e) {
+                            return {app: e.app.slice(0, 120), summary: e.summary.slice(0, 500), time: e.time};
+                        });
+                        globalState.alloyArchive = globalState.alloyArchive.concat(old).slice(0, 100);
+                    }
+                } catch (e) {}
+            }
+        }
+    }
+    Process {
+        id: alloyArchiveWrite
+        running: false
+        stdinEnabled: true
+        onExited: {
+            stdinEnabled = true;
+            if (alloyArchivePending) {
+                alloyArchivePending = false;
+                alloyArchiveSave.restart();
+            }
+        }
     }
     Timer {
         id: alloyArchiveSave
         interval: 750
-        onTriggered: alloyArchiveFile.setText(JSON.stringify({version: 1, items: globalState.alloyArchive}))
+        onTriggered: {
+            if (alloyArchiveWrite.running || alloyArchiveRead.running) {
+                alloyArchivePending = true;
+                restart();
+                return;
+            }
+            alloyArchivePending = false;
+            // Atomic private file creation, JSON passed on stdin.
+            alloyArchiveWrite.command = ["bash", "-c",
+                "umask 077; d=$(dirname -- \"$1\"); mkdir -p -- \"$d\" || exit 1; t=$(mktemp \"$d/.archive.XXXXXX\") || exit 1; cat > \"$t\" && mv -f -- \"$t\" \"$1\" || { rm -f -- \"$t\"; exit 1; }",
+                "alloy-write", alloyArchivePath];
+            alloyArchiveWrite.running = true;
+            alloyArchiveWrite.write(JSON.stringify({version: 1, items: globalState.alloyArchive}));
+            alloyArchiveWrite.stdinEnabled = false;
+        }
     }
     function alloyClearArchive() {
+        alloyArchiveCleared = true;
         globalState.alloyArchive = [];
         alloyArchiveSave.restart();
     }
     Connections {
         target: globalState
         function onPrefsLoadedChanged() {
-            if (!globalState.prefsLoaded || !globalState.alloyArchiveEnabled) return;
-            try {
-                var d = JSON.parse(alloyArchiveFile.text() || "{}");
-                if (d.version === 1 && Array.isArray(d.items)) globalState.alloyArchive = d.items.filter(function(e) {
-                    return e && typeof e.app === "string" && typeof e.summary === "string" && typeof e.time === "number" && isFinite(e.time);
-                }).slice(0, 100).map(function(e) {
-                    return {app: e.app.slice(0, 120), summary: e.summary.slice(0, 500), time: e.time};
-                });
-            } catch (e) {}
+            if (globalState.prefsLoaded && globalState.alloyArchiveEnabled) alloyArchiveRead.running = true;
         }
     }
 

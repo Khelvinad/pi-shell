@@ -40,3 +40,9 @@ config/quickshell/user-fonts.json
 config/quickshell/color-palettes.json
 # private notes: never commit
 config/quickshell/controlcenter/codeberg.txt
+
+# Alloy private state and build products
+config/quickshell/alloy-notifications.json*
+config/quickshell/prefs.json.tmp
+core/target/
+config/quickshell/prefs.json.??????
