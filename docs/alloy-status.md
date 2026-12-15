@@ -20,6 +20,10 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Live notification filtering; prototype-safe notification grouping.
 - New pages currently use English labels. This is not full localization or a complete redesign of all apps.
 
+## Widget/editor pass
+- Outlined base frame for remaining widget variants (preserves their internal face), editor move/resize undo and redo, capped at 30 snapshots per edit session.
+- Hidden calendar/weather timer gating.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, other widget variants, full activity restoration, general automation rules, advanced snapping, theme export/import, detailed privacy/network inspection, session restoration, scratchpads, Rust migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

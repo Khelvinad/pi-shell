@@ -15,8 +15,10 @@ MouseArea {
                : (isRight === isBottom ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor)
     property point startG: Qt.point(0, 0)
     property var start: null
+    property var alloyBefore: null
     function gpos(m) { return grip.mapToItem(previewBox, m.x, m.y); }
     onPressed: (m) => {
+        alloyBefore = desktopWidgetLayer.alloyWidgetSnapshot();
         var it = proxy.modelData.item;
         startG = gpos(m);
         start = { x: it.x, y: it.y, w: it.width, h: it.height, scale: 1 };
@@ -28,8 +30,16 @@ MouseArea {
         desktopWidgetLayer.resizer.apply(proxy.modelData.type, proxy.modelData.item, isRight, isBottom, start,
             only === "v" ? 0 : (g.x - startG.x) / k, only === "h" ? 0 : (g.y - startG.y) / k, only);
     }
-    onReleased: { desktopResizeOverlay.resizingEdge = false; desktopWidgetLayer.resizer.finish(proxy.modelData.type, proxy.modelData.item); }
-    onCanceled: { desktopResizeOverlay.resizingEdge = false; desktopWidgetLayer.placement.clear(); }
+    onReleased: {
+        desktopResizeOverlay.resizingEdge = false;
+        desktopWidgetLayer.resizer.finish(proxy.modelData.type, proxy.modelData.item);
+        desktopWidgetLayer.alloyRecordWidgetChange(alloyBefore);
+    }
+    onCanceled: {
+        desktopResizeOverlay.resizingEdge = false;
+        desktopWidgetLayer.placement.clear();
+        if (alloyBefore) desktopWidgetLayer.alloyApplyWidgetSnapshot(alloyBefore);
+    }
 
     Rectangle {
         anchors.centerIn: parent

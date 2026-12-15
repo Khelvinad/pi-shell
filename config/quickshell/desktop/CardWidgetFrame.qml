@@ -5,6 +5,7 @@ import "../widgets"
 // Resizable desktop card with a lazily loaded body
 DesktopWidgetFrame {
     id: dtf
+    alloyOutlineEnabled: false
     property string key: ""
     property Component body: null
     readonly property bool isWide: width > height * 1.15

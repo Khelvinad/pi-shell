@@ -29,7 +29,7 @@ DesktopWidgetFrame {
     property int cdYear: 1970
     property int cdWeekday: 0
     Timer {
-        interval: 60000; running: true; repeat: true; triggeredOnStart: true
+        interval: 60000; running: calWidgetRootDesktop.visible && !globalState.lockScreenActive && !globalState.wpFullscreenActive; repeat: true; triggeredOnStart: true
         onTriggered: {
             var d = new Date();
             calWidgetRootDesktop.cdDay     = d.getDate();

@@ -15,7 +15,9 @@ Rectangle {
     width: previewBox.width
     height: 44
     radius: m3.cWidget(14)
-    color: globalState.glassMode ? ga(containerDark(pal.secondaryCont), 0.8) : containerDark(pal.secondaryCont)
+    color: globalState.glassMode ? ga(pal.alloySurface, 0.87) : pal.alloySurface
+    border.width: 1
+    border.color: pal.alloyOutline
     MouseArea { anchors.fill: parent }
 
     RowLayout {
@@ -73,6 +75,16 @@ Rectangle {
             }
         }
         Item { Layout.fillWidth: true }
+        EIconButton {
+            icon: "\ue166"
+            enabled: desktopWidgetLayer.alloyUndo.length > 0
+            onClicked: desktopWidgetLayer.alloyUndoWidget()
+        }
+        EIconButton {
+            icon: "\ue15a"
+            enabled: desktopWidgetLayer.alloyRedo.length > 0
+            onClicked: desktopWidgetLayer.alloyRedoWidget()
+        }
         Text {
             visible: profileStore.editing !== ""
             text: tr("profile_discard")

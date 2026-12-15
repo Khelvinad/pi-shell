@@ -29,7 +29,7 @@ DesktopWidgetFrame {
     Timer {
         id: weatherWidgetClock
         property int nowHour: new Date().getHours()
-        interval: 60000; running: true; repeat: true
+        interval: 60000; running: weatherWidgetRoot.visible && !globalState.lockScreenActive && !globalState.wpFullscreenActive; repeat: true; triggeredOnStart: true
         onTriggered: nowHour = new Date().getHours()
     }
 

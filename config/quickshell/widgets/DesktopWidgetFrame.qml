@@ -7,6 +7,17 @@ Item {
     property bool dwOn: false
     property bool dragging: false
     property bool resizable: false
+    property bool alloyOutlineEnabled: true
+    Rectangle {
+        z: -1
+        anchors.fill: parent
+        anchors.margins: desktopWidgetLayer.widgetGap
+        visible: dwf.alloyOutlineEnabled && dwf.shownOn
+        color: "transparent"
+        radius: m3.cWidget(12)
+        border.width: 1
+        border.color: Qt.rgba(pal.alloyOutline.r, pal.alloyOutline.g, pal.alloyOutline.b, 0.72)
+    }
     readonly property bool shownOn: dwOn && globalState.prefsLoaded
     visible: shownOn || opacity > 0.01
     opacity: shownOn ? 1 : 0

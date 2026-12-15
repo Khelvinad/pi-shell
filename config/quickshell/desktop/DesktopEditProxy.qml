@@ -42,10 +42,12 @@ Item {
         property real travel: 0
         property real rawX: 0
         property real rawY: 0
+        property var alloyBefore: null
         onPressed: (mouse) => {
             var gp = editProxyArea.mapToItem(previewBox, mouse.x, mouse.y);
             startGX = gp.x; startGY = gp.y;
             travel = 0;
+            alloyBefore = desktopWidgetLayer.alloyWidgetSnapshot();
             rawX = editProxy.modelData.item.x; rawY = editProxy.modelData.item.y;
         }
         onPositionChanged: (mouse) => {
@@ -75,6 +77,7 @@ Item {
                 var p = desktopWidgetLayer.placement.place(it, globalState[xProp] + editProxy.dragOffsetX / k, globalState[yProp] + editProxy.dragOffsetY / k);
                 globalState[xProp] = Math.round(p.x);
                 globalState[yProp] = Math.round(p.y);
+                desktopWidgetLayer.alloyRecordWidgetChange(alloyBefore);
                 savePrefs();
             }
             desktopWidgetLayer.placement.clear();

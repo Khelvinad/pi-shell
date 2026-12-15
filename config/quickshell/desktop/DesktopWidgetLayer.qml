@@ -97,6 +97,8 @@ PanelWindow {
     Connections {
         target: globalState
         function onDesktopEditModeChanged() {
+            desktopWidgetLayer.alloyUndo = [];
+            desktopWidgetLayer.alloyRedo = [];
             desktopWidgetLayer.keepWidgetsOnScreen();
             if (globalState.desktopEditMode) editEnterAnim.restart();
             else { editEnterAnim.stop(); desktopWidgetLayer.editEnterOffset = 0; desktopWidgetLayer.editEnterOpacity = 1; desktopWidgetLayer.editMenuOffset = 0; }
@@ -118,6 +120,42 @@ PanelWindow {
     property var gridWidgets: WT.gridOrder.map(function (t) {
         return { item: desktopWidgetLayer[WT.rootName(t)], xProp: WT.prop(t, "X"), yProp: WT.prop(t, "Y"), enabledProp: WT.prop(t, "Enabled") };
     })
+    property var alloyUndo: []
+    property var alloyRedo: []
+    function alloyWidgetSnapshot() {
+        var snap = {};
+        WT.types.forEach(function(t) {
+            ["X", "Y", "W", "H", "Scale"].forEach(function(f) {
+                var k = WT.prop(t, f);
+                if (k && typeof globalState[k] === "number" && isFinite(globalState[k])) snap[k] = globalState[k];
+            });
+        });
+        return snap;
+    }
+    function alloyRecordWidgetChange(before) {
+        if (!globalState.desktopEditMode || !before || JSON.stringify(before) === JSON.stringify(alloyWidgetSnapshot())) return;
+        alloyUndo = alloyUndo.concat([before]).slice(-30);
+        alloyRedo = [];
+    }
+    function alloyApplyWidgetSnapshot(snap) {
+        Object.keys(snap).forEach(function(k) { globalState[k] = snap[k]; });
+        keepWidgetsOnScreen();
+        savePrefs();
+    }
+    function alloyUndoWidget() {
+        if (!alloyUndo.length) return;
+        var before = alloyUndo[alloyUndo.length - 1];
+        alloyRedo = alloyRedo.concat([alloyWidgetSnapshot()]).slice(-30);
+        alloyUndo = alloyUndo.slice(0, -1);
+        alloyApplyWidgetSnapshot(before);
+    }
+    function alloyRedoWidget() {
+        if (!alloyRedo.length) return;
+        var after = alloyRedo[alloyRedo.length - 1];
+        alloyUndo = alloyUndo.concat([alloyWidgetSnapshot()]).slice(-30);
+        alloyRedo = alloyRedo.slice(0, -1);
+        alloyApplyWidgetSnapshot(after);
+    }
     property alias placement: widgetPlacement
     property alias resizer: widgetResizer
     WidgetPlacement { id: widgetPlacement }
