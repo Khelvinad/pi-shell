@@ -107,6 +107,11 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Optional noninteractive, screen-local outline of the existing magnet's actual target during Super+drag. Throttled updates, a short stale-preview timeout, and no overlay or IPC activity while idle. Existing snapping and release behavior remains unchanged.
 - This is visual feedback for existing magnet snaps, not an automatic edge-to-zone placement gesture; the explicit zone chooser remains available.
 
+## Idle input and portal correction
+- The existing mouse-edge pan and both magnet workers now wait for modifier/button state changes when inactive, while preserving active-loop timing. Inactive mouse movement no longer accumulates into the next edge-pan gesture.
+- Magnet queries can use the native read-only IPC implementation with the original socket path as fallback.
+- Portal requests enter a single fallback phase; late shell checks cannot start duplicate GTK file dialogs. The Python D-Bus portal is not rewritten.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, additional automation triggers/actions, automatic drag-to-screen-zone placement, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

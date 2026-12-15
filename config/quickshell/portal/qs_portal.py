@@ -218,6 +218,7 @@ class Pick:
         self.ok, self.err = ok, err
         self.id = uuid.uuid4().hex[:16]
         self.done = False
+        self.falling_back = False
         self.misses = 0
         self.resends = 0
         self.req_obj = None
@@ -299,7 +300,7 @@ class Pick:
         self.timers.append(GLib.timeout_add_seconds(4, self._alive))
 
     def _poll(self):
-        if self.done:
+        if self.done or self.falling_back:
             return False
         try:
             with open(self.result_file, encoding="utf-8") as fh:
@@ -314,11 +315,11 @@ class Pick:
         return False
 
     def _alive(self):
-        if self.done:
+        if self.done or self.falling_back:
             return False
 
         def got(ok, out):
-            if self.done:
+            if self.done or self.falling_back:
                 return
             if os.path.exists(self.result_file):
                 return
@@ -332,13 +333,13 @@ class Pick:
                 log("picker lost, resending", self.id)
                 qs_call(["pick", self.id, self.req])
             elif self.misses >= 3:
-                self.stop_timers()
                 self.fallback()
         qs_call(["pickState", self.id], got)
         return True
 
     def stop_timers(self):
-        # the poll/alive callbacks return False once self.done is set
+        # GLib callbacks self-remove on the next invocation; no new requests
+        # or fallback calls are scheduled after the phase changes.
         self.timers = []
 
     def finish_shell(self, res):
@@ -361,8 +362,10 @@ class Pick:
         self.reply(r, out)
 
     def fallback(self):
-        if self.done:
+        if self.done or self.falling_back:
             return
+        self.falling_back = True
+        self.stop_timers()
         log("fallback to gtk", self.id)
         try:
             gtk = self.portal.bus.get_object(GTK_NAME, DESKTOP_PATH)

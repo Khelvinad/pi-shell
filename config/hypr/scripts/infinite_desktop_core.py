@@ -118,6 +118,7 @@ def parallax_sender():
 STATE_FILE = os.path.join(RUNTIME_DIR, "infinite-desktop-state")   # 'inverse' | 'normal', written by Quickshell
 
 lock = threading.Lock()
+_drag_changed = threading.Condition(lock)
 super_pressed = False; alt_pressed = False; ctrl_pressed = False; btn_left = False; btn_right = False
 acc_x = 0.0; acc_y = 0.0
 frame_held_hidden = False   # last state sent to Quickshell (avoids IPC spam)
@@ -229,6 +230,16 @@ def pan_other_windows(excluded_addr, dx, dy, workspace_id):
         pass
 
 
+def move_drag_active():
+    return super_pressed and btn_left and not alt_pressed and not ctrl_pressed
+
+def resize_drag_active():
+    return super_pressed and btn_right and not btn_left and not alt_pressed and not ctrl_pressed
+
+def wait_for_drag(predicate):
+    with _drag_changed:
+        _drag_changed.wait_for(predicate)
+
 def monitor_window_drag():
     """While Super+dragging a window against a monitor edge, pan the others the opposite way."""
     global mouse_rel_x, mouse_rel_y
@@ -237,8 +248,12 @@ def monitor_window_drag():
 
     while True:
         try:
-            with lock:
-                is_dragging = super_pressed and btn_left and not alt_pressed and not ctrl_pressed
+            with _drag_changed:
+                if not move_drag_active():
+                    dragged_addr = None
+                    mouse_rel_x = mouse_rel_y = 0
+                    _drag_changed.wait_for(move_drag_active)
+                is_dragging = move_drag_active()
                 mouse_dx = mouse_rel_x
                 mouse_dy = mouse_rel_y
                 mouse_rel_x = 0
@@ -345,6 +360,8 @@ def kbd_reader_device(path):
             elif code in (KEY_LEFTCTRL, KEY_RIGHTCTRL):
                 ctrl_pressed = (value == 1)
 
+            if code in (KEY_LEFTMETA, KEY_RIGHTMETA, KEY_LEFTALT, KEY_RIGHTALT, KEY_LEFTCTRL, KEY_RIGHTCTRL):
+                _drag_changed.notify_all()
             combo = super_pressed and alt_pressed
             if combo != frame_held_hidden:
                 _pan_wake.set()
@@ -389,13 +406,16 @@ def mouse_reader_device(path):
                 btn_left = (value == 1)
                 if value == 1:
                     input_press_seq += 1
+                _drag_changed.notify_all()
             elif etype == EV_KEY and code == BTN_RIGHT:
                 btn_right = (value == 1)
+                _drag_changed.notify_all()
             elif etype == EV_REL:
-                if code == REL_X:
-                    mouse_rel_x += value
-                elif code == REL_Y:
-                    mouse_rel_y += value
+                if move_drag_active():
+                    if code == REL_X:
+                        mouse_rel_x += value
+                    elif code == REL_Y:
+                        mouse_rel_y += value
 
                 if super_pressed and alt_pressed:
                     sign = -1 if read_inverted() else 1
@@ -453,9 +473,8 @@ zoomer = CanvasZoom()
 threading.Thread(target=device_manager, daemon=True).start()
 threading.Thread(target=monitor_window_drag, daemon=True).start()
 threading.Thread(target=parallax_sender, daemon=True).start()
-WindowMagnet(lambda: super_pressed and btn_left and not alt_pressed and not ctrl_pressed).start()
-ResizeMagnet(lambda: super_pressed and btn_right and not btn_left
-             and not alt_pressed and not ctrl_pressed).start()
+WindowMagnet(move_drag_active, wait_for_drag).start()
+ResizeMagnet(resize_drag_active, wait_for_drag).start()
 print("Infinite desktop running", flush=True)
 
 # Active workspace cached for 2 s

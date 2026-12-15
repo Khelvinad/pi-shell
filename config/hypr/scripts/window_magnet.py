@@ -40,6 +40,7 @@ import time
 
 from hypr_ipc import move_window_exact_lua, resize_window_exact_lua
 from alloy_snap_preview import Preview, preview_rect
+from alloy_query import COMMANDS, direct_json
 RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"  # per-user; /tmp is shared between users
 
 # Settings
@@ -167,6 +168,11 @@ class HyprSocket:
                 return ""
 
     def j(self, cmd):
+        if cmd in COMMANDS:
+            try:
+                return direct_json(cmd)
+            except (OSError, ValueError):
+                pass
         out = self.request("j/" + cmd).strip()
         if not out or out[0] not in "[{":
             return None
@@ -232,8 +238,9 @@ class NoAnim:
 
 
 class WindowMagnet:
-    def __init__(self, is_dragging):
+    def __init__(self, is_dragging, wait_for_drag=None):
         self.is_dragging = is_dragging
+        self.wait_for_drag = wait_for_drag
         self.ipc = HyprSocket()
         self.noanim = NoAnim(self.ipc)
         self.preview = Preview()
@@ -278,7 +285,10 @@ class WindowMagnet:
                 else:
                     if self.active or self.gave_up:
                         self._end()
-                    time.sleep(0.016)
+                    if self.wait_for_drag:
+                        self.wait_for_drag(self.is_dragging)
+                    else:
+                        time.sleep(0.016)
             except Exception as e:
                 log("error:", e)
                 time.sleep(0.05)
@@ -528,8 +538,9 @@ R_ADJ_TOL = 3  # px to count two windows as side by side
 
 
 class ResizeMagnet:
-    def __init__(self, is_resizing):
+    def __init__(self, is_resizing, wait_for_drag=None):
         self.is_resizing = is_resizing
+        self.wait_for_drag = wait_for_drag
         self.ipc = HyprSocket()
         self.noanim = NoAnim(self.ipc)
         self._reset()
@@ -572,7 +583,10 @@ class ResizeMagnet:
                 else:
                     if self.active or self.gave_up:
                         self._end()
-                    time.sleep(0.016)
+                    if self.wait_for_drag:
+                        self.wait_for_drag(self.is_resizing)
+                    else:
+                        time.sleep(0.016)
             except Exception as e:
                 log("resize error:", e)
                 time.sleep(0.05)
