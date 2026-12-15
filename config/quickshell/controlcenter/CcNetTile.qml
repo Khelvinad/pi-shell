@@ -15,10 +15,12 @@ Rectangle {
     readonly property bool _darken: on
     opacity: busy ? 0.55 : 1.0
     Behavior on opacity { M3NumberAnim { duration: m3.durFast } }
-    radius: m3.cPanel(ncNetTileMa.pressed ? 12 : Math.min(18, height / 2))
+    radius: m3.cPanel(ncNetTileMa.pressed ? 5 : Math.min(10, height / 2))
+    border.width: 1
+    border.color: _darken ? pal.primary : ga(pal.alloyOutline, 0.65)
     Behavior on radius { M3SpringAnim { token: "spatialDefault" } }
     color: {
-        var c = _darken ? pal.primary : containerDark(pal.secondaryCont);
+        var c = _darken ? pal.primary : pal.alloyRaised;
         return (globalState.glassMode && !_darken) ? ga(c, 0.78) : c;
     }
     Behavior on color { M3ColorAnim {} }
@@ -31,7 +33,7 @@ Rectangle {
     readonly property real boxS: Math.max(0, height - inset * 2)
     readonly property real textX: inset + boxS + 12
     readonly property bool showText: width >= textX + 28
-    readonly property color fgMain: _darken ? pal.colorOnPrimary : pal.colorOnSurface
+    readonly property color fgMain: _darken ? pal.colorOnPrimary : pal.alloyText
 
     Rectangle { anchors.fill: parent; radius: parent.radius; color: ((on) ? pal.colorOnPrimary : pal.colorOnSurface); opacity: ncNetTileMa.pressed ? 0.12 : (ncNetHov.hovered ? 0.08 : 0); Behavior on opacity { NumberAnimation { duration: m3.durFast } } }
     Rectangle {

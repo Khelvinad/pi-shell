@@ -135,8 +135,8 @@ AppsState {
     function ncCcDefaultRows() {
         return [
             [{ k: "bright", w: 1 }],
-            [{ k: "vol", w: 1 }, { k: "mic", w: 1 }],
-            [{ k: "wifi", w: 1 }, { k: "bt", w: 1 }],
+            [{ k: "vol", w: 1.3 }, { k: "mic", w: 0.7 }],
+            [{ k: "wifi", w: 1.4 }, { k: "bt", w: 0.6 }],
             [{ k: "dark", w: 1 }, { k: "dnd", w: 1 }, { k: "term", w: 1 }, { k: "shot", w: 1 }, { k: "rec", w: 1 }],
             [{ k: "perf", w: 1 }, { k: "saver", w: 1 }, { k: "plane", w: 1 }, { k: "eye", w: 1 }]
         ];

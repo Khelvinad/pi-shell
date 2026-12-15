@@ -32,8 +32,10 @@ Item {
     Rectangle {
         id: notifCard
         anchors.fill: parent
-        radius: m3.cPanel(28)
-        color: globalState.glassMode ? ga(containerDark(pal.secondaryCont), 0.6) : containerDark(pal.secondaryCont)
+        radius: m3.cPanel(14)
+        color: globalState.glassMode ? ga(pal.alloySurface, 0.87) : pal.alloySurface
+        border.width: 1
+        border.color: ga(pal.alloyOutline, 0.65)
 
         ColumnLayout {
             anchors.fill: parent
@@ -98,7 +100,7 @@ Item {
                     ColumnLayout {
                         id: notifListCol
                         width: parent.width
-                        spacing: 4
+                        spacing: 8
 
                         RecNotifCard {
                             Layout.fillWidth: true
@@ -122,13 +124,15 @@ Item {
                                 clearDelay: Math.min(index * 60, 360)
                                 isFirst: index === 0
                                 isLast: index === notifRepeater.count - 1
-                                edgeRadius: m3.cPanel(28)
-                                cardColor: globalState.glassMode ? ga(pal.notifCard, 0.6) : pal.notifCard
-                                maxRadius: m3.cPanel(10)
-                                hoverColor: pal.surfaceVar
-                                textColor: pal.colorOnSurface
-                                subColor: pal.colorOnSurfVar
-                                mutedColor: pal.muted
+                                edgeRadius: m3.cPanel(10)
+                                cardColor: globalState.glassMode ? ga(pal.alloyRaised, 0.87) : pal.alloyRaised
+                                maxRadius: m3.cPanel(8)
+                                hoverColor: pal.alloyRaised
+                                textColor: pal.alloyText
+                                subColor: pal.alloySecondaryText
+                                mutedColor: pal.alloySecondaryText
+                                timeline: true
+                                receiptTimes: notificationsBackend.receiptTimes
                                 accentColor: pal.primary
                                 accentTextColor: pal.colorOnPrimary
                                 errorColor: pal.error

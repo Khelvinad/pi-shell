@@ -30,6 +30,14 @@ Item {
         spacing: 2
         Behavior on x { M3SpringAnim { token: "spatialDefault" } }
         Text {
+            readonly property var received: ngcRow.modelData && card.receiptTimes ? card.receiptTimes[String(ngcRow.modelData.id)] : undefined
+            visible: card.timeline && received !== undefined
+            text: visible ? Qt.formatDateTime(new Date(received), "MMM d · HH:mm") : ""
+            font.family: globalState.fontSecondary
+            font.pixelSize: Math.round(10 * globalState.fontScale)
+            color: card.mutedColor
+        }
+        Text {
             id: ngcRowSummary
             width: parent.width
             text: ngcRow.modelData ? (ngcRow.modelData.summary || "") : ""

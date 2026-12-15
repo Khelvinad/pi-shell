@@ -20,6 +20,9 @@ Item {
     property real   cornerK: m3.cornerPanels
     property real   maxRadius: m3.cPanel(28)
     property real   edgeRadius: m3.cPanel(30)
+    property bool timeline: false
+    property var receiptTimes: ({})
+    readonly property int timelineGutter: timeline ? 18 : 0
     property bool   isFirst: false
     property bool   isLast: false
     property Item   clipFlick: null
@@ -88,8 +91,19 @@ Item {
     }
 
     Rectangle {
+        visible: ngc.timeline
+        x: 7; y: 0; width: 1; height: ngc.height
+        color: Qt.rgba(ngc.mutedColor.r, ngc.mutedColor.g, ngc.mutedColor.b, 0.5)
+    }
+    Rectangle {
+        visible: ngc.timeline
+        x: 3; y: ngc.pad + 4; width: 9; height: 9; radius: 4.5
+        color: ngc.accentColor
+    }
+    Rectangle {
+        x: ngc.timelineGutter
         y: ngc.cutTop
-        width: ngc.leftW; height: ngc.visH
+        width: Math.max(0, ngc.leftW - x); height: ngc.visH
         visible: height > 0.5
         topLeftRadius:     ngc._r(ngc.topR, ngc.cutTop)
         bottomLeftRadius:  ngc._r(ngc.botR, ngc.cutBot)
@@ -143,7 +157,7 @@ Item {
     }
 
     Item {
-        x: ngc.pad; y: ngc.pad
+        x: ngc.pad + ngc.timelineGutter; y: ngc.pad
         width: ngc.iconSize; height: ngc.iconSize
         Spring { id: ngcIconRot; target: ngc.open ? 40 : 0; token: "spatialDefault"; eps: 0.05 }
         MShape {
@@ -162,7 +176,7 @@ Item {
 
     Column {
         id: ngcBody
-        x: ngc.pad + ngc.iconSize + ngc.gap
+        x: ngc.pad + ngc.timelineGutter + ngc.iconSize + ngc.gap
         y: ngc.pad
         width: Math.max(0, ngc.leftW - x - ngc.pad)
         spacing: 2

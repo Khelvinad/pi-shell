@@ -10,6 +10,13 @@ QtObject {
     readonly property bool _preset: gs.paletteSource === "preset" && gs.presetApplyQuickshell
     // Brain Shell's neutral base with Iridium's Matugen-driven accent colors.
     readonly property bool _brainNeutrals: gs.paletteSource === "matugen"
+    // Alloy surfaces use complete wallpaper roles without changing the legacy
+    // palette consumed by protected bar/launcher/overview components.
+    readonly property color alloySurface: pick(roles.surface, gs.matSurface, "#FFFBFE", "#1C1B1F")
+    readonly property color alloyRaised: pick(roles.surfaceElevated, gs.matSurfaceContainer, "#F3EDF7", "#2A2535")
+    readonly property color alloyOutline: pick(roles.muted, gs.matOutline, "#79747E", "#8E8A93")
+    readonly property color alloyText: pick(roles.colorOnSurface, gs.matOnSurface, "#1D1B20", "#E6E1E5")
+    readonly property color alloySecondaryText: pick(roles.colorOnSurfVar, gs.matOnSurfaceVariant, "#49454F", "#CAC4D0")
     readonly property bool switching: _anim.running || _instantHold
     // Jump to the new palette in one frame (palette reveal); `switching` makes M3ColorAnim jump too
     property bool instant: false

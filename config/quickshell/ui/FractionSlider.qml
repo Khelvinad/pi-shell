@@ -12,7 +12,7 @@ ESlider {
     function _mx(f) { return f * (width - fs.thumbW) + (fs.thumbW) / 2; }
     function _emit(mx) {
         var u = fs.width - thumb.width;
-        if (fs.skipEmpty && u <= 0) return;
+        if (u <= 0) return; // Avoid NaN during layout/unload.
         fs.fracMoved(Math.max(0, Math.min(mx - thumb.width / 2, u)) / u);
     }
     onPressedAt: (v) => { fs.fracPressed(); _emit(_mx(v)); }

@@ -31,8 +31,10 @@ DesktopWidgetFrame {
         anchors.fill: parent
         anchors.margins: desktopWidgetLayer.widgetGap
         visible: dtf.visible
-        radius: m3.cWidget(32)
-        color: globalState.glassMode ? ga(containerDark(pal.secondaryCont), currentFrameOpacity()) : containerDark(pal.secondaryCont)
+        radius: m3.cWidget(12)
+        color: globalState.glassMode ? ga(pal.alloySurface, Math.min(currentFrameOpacity(), 0.38)) : pal.alloySurface
+        border.width: 1
+        border.color: ga(pal.alloyOutline, 0.85)
     }
     Loader {
         anchors.fill: parent
