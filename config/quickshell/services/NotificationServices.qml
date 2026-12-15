@@ -9,6 +9,38 @@ CoreServices {
     property alias notificationSoundWatchProcess: notificationSoundWatchProcess
     property alias notificationsBackend: notificationsBackend
 
+    // Opt-in bounded archive, plain text summaries only; never retains bodies.
+    FileView {
+        id: alloyArchiveFile
+        path: Quickshell.env("HOME") + "/.config/quickshell/alloy-notifications.json"
+        blockLoading: true
+        atomicWrites: true
+        printErrors: false
+    }
+    Timer {
+        id: alloyArchiveSave
+        interval: 750
+        onTriggered: alloyArchiveFile.setText(JSON.stringify({version: 1, items: globalState.alloyArchive}))
+    }
+    function alloyClearArchive() {
+        globalState.alloyArchive = [];
+        alloyArchiveSave.restart();
+    }
+    Connections {
+        target: globalState
+        function onPrefsLoadedChanged() {
+            if (!globalState.prefsLoaded || !globalState.alloyArchiveEnabled) return;
+            try {
+                var d = JSON.parse(alloyArchiveFile.text() || "{}");
+                if (d.version === 1 && Array.isArray(d.items)) globalState.alloyArchive = d.items.filter(function(e) {
+                    return e && typeof e.app === "string" && typeof e.summary === "string" && typeof e.time === "number" && isFinite(e.time);
+                }).slice(0, 100).map(function(e) {
+                    return {app: e.app.slice(0, 120), summary: e.summary.slice(0, 500), time: e.time};
+                });
+            } catch (e) {}
+        }
+    }
+
     Connections {
         target: notificationsBackend.trackedNotifications
         function onValuesChanged() { notifCapTimer.restart(); }
@@ -41,6 +73,12 @@ CoreServices {
         dndEnabled: globalState.alloyEffectiveDnd
         soundPath: globalState.notificationSoundPath
         volume: globalState.notificationSoundVolume
+        onNotificationTracked: (notification) => {
+            if (!globalState.prefsLoaded || !globalState.alloyArchiveEnabled) return;
+            globalState.alloyArchive = [{ app: String(notification.appName || notification.desktopEntry || "").slice(0, 120),
+                summary: String(notification.summary || "").slice(0, 500), time: Date.now() }].concat(globalState.alloyArchive).slice(0, 100);
+            alloyArchiveSave.restart();
+        }
         onNotificationReceived: (notification) => {
             toastWindow.pushToast(
             notification.appName,

@@ -5,14 +5,25 @@ import "../ui"
 Item {
     property Item card
     width: parent ? parent.width : 0
-    height: ngcApp.implicitHeight
+    height: Math.max(ngcApp.implicitHeight, card.timeline ? 24 : 0)
     Text {
         id: ngcApp
-        width: parent.width - (card.grouped ? ngcBadge.width + ngcArrow.width + 10 : 0)
+        width: Math.max(0, parent.width - (card.grouped ? ngcBadge.width + ngcArrow.width + 10 : 0) - (card.timeline ? 26 : 0))
+        anchors.verticalCenter: parent.verticalCenter
         text: card.appName || " "
         font.family: globalState.fontSecondary; font.pixelSize: Math.round(9 * globalState.fontScale); font.weight: Font.Medium
         color: card.mutedColor
         elide: Text.ElideRight; Marquee {}
+    }
+    Rectangle {
+        visible: card.timeline
+        anchors.right: card.grouped ? ngcBadge.left : parent.right
+        anchors.rightMargin: card.grouped ? 4 : 0
+        anchors.verticalCenter: parent.verticalCenter
+        width: 22; height: 22; radius: 5
+        color: "transparent"
+        Text { anchors.centerIn: parent; text: "\ue8b5"; font.family: "Material Symbols Rounded"; font.pixelSize: 16; color: card.mutedColor }
+        MouseArea { id: snoozeArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.snoozeGroup(card.items.slice()) }
     }
     Rectangle {
         id: ngcBadge

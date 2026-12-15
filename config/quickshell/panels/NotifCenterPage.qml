@@ -15,9 +15,15 @@ Item {
     property var _notifs: {
         var v = notificationsBackend.trackedNotifications.values.slice();
         v.reverse();
-        return v;
+        var snoozed = notificationsBackend.snoozedUntil;
+        return v.filter(function(n) { return snoozed[String(n.id)] === undefined; });
     }
     property string query: ""
+    property bool archiveView: false
+    readonly property var archiveRows: globalState.alloyArchive.filter(function(e) {
+        var q = query.trim().toLowerCase();
+        return !q || (e.app + " " + e.summary).toLowerCase().indexOf(q) >= 0;
+    })
     property var _filtered: {
         var q = query.trim().toLowerCase();
         if (!q) return _notifs;
@@ -71,10 +77,11 @@ Item {
                     font.family: globalState.fontSecondary; font.pixelSize: Math.round(10 * globalState.fontScale); color: pal.muted
                 }
                 Item { Layout.fillWidth: true }
-                EIconButton { icon: "\ue8ef"; toggleable: true; checked: notifPage.groupByApp; onClicked: notifPage.groupByApp = !notifPage.groupByApp }
+                EIconButton { icon: "\ue8b5"; toggleable: true; visible: globalState.alloyArchiveEnabled; checked: notifPage.archiveView; onClicked: notifPage.archiveView = !notifPage.archiveView }
+                EIconButton { icon: "\ue8ef"; toggleable: true; visible: !notifPage.archiveView; checked: notifPage.groupByApp; onClicked: notifPage.groupByApp = !notifPage.groupByApp }
                 Rectangle {
                     id: clearAllBtn
-                    visible: notifPage._notifs.length > 0
+                    visible: !notifPage.archiveView && notifPage._notifs.length > 0
                     width: clearAllRow.implicitWidth + 32; height: 40; radius: m3.cPanel(20)
                     color: {
                         var c = containerDark(pal.secondaryCont);
@@ -99,8 +106,8 @@ Item {
 
             TextField {
                 Layout.fillWidth: true
-                visible: notifPage._notifs.length > 0
-                placeholderText: "Filter notifications"
+                visible: notifPage.archiveView || notifPage._notifs.length > 0
+                placeholderText: notifPage.archiveView ? "Filter saved history" : "Filter notifications"
                 font.family: globalState.fontSecondary
                 color: pal.alloyText
                 placeholderTextColor: pal.alloySecondaryText
@@ -114,7 +121,7 @@ Item {
             }
             Text {
                 Layout.fillWidth: true
-                visible: notifPage._notifs.length > 0 && notifPage._filtered.length === 0
+                visible: !notifPage.archiveView && notifPage._notifs.length > 0 && notifPage._filtered.length === 0
                 text: "No matching notifications"
                 color: pal.alloySecondaryText
                 font.family: globalState.fontSecondary
@@ -129,7 +136,7 @@ Item {
                     anchors.fill: parent
                     clip: true
                     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-                    visible: notifPage._notifs.length > 0 || globalState.recActive
+                    visible: !notifPage.archiveView && (notifPage._notifs.length > 0 || globalState.recActive)
 
                     ColumnLayout {
                         id: notifListCol
@@ -173,14 +180,42 @@ Item {
                                 onToggleExpand: { globalState.toggleNotifGroup(modelData.key); }
                                 onDismissNotif: (n) => globalState.dismissNotifications([n])
                                 onDismissGroup: (list) => globalState.dismissNotifications(list)
+                                onSnoozeGroup: (list) => notificationsBackend.snooze(list)
                             }
                         }
                     }
                 }
 
+                ListView {
+                    anchors.fill: parent
+                    visible: notifPage.archiveView
+                    clip: true
+                    spacing: 6
+                    model: notifPage.archiveView ? notifPage.archiveRows : []
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: ListView.view.width
+                        height: archiveCol.implicitHeight + 18
+                        radius: m3.cPanel(8)
+                        color: pal.alloyRaised
+                        Column {
+                            id: archiveCol
+                            x: 9; y: 9; width: parent.width - 18; spacing: 4
+                            Text { width: parent.width; text: modelData.app + " · " + Qt.formatDateTime(new Date(modelData.time), "MMM d HH:mm"); color: pal.alloySecondaryText; font.family: globalState.fontSecondary; elide: Text.ElideRight; textFormat: Text.PlainText }
+                            Text { width: parent.width; text: modelData.summary; color: pal.alloyText; font.family: globalState.fontPrimary; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; textFormat: Text.PlainText }
+                        }
+                    }
+                }
+                Text {
+                    anchors.centerIn: parent
+                    visible: notifPage.archiveView && notifPage.archiveRows.length === 0
+                    text: "No saved notifications"
+                    color: pal.alloySecondaryText
+                    font.family: globalState.fontSecondary
+                }
                 ColumnLayout {
                     anchors.centerIn: parent
-                    visible: notifPage._notifs.length === 0 && !globalState.recActive
+                    visible: !notifPage.archiveView && notifPage._notifs.length === 0 && !globalState.recActive
                     spacing: 10
 
                     NotifDinoCanvas { id: notifDinoCanvas }

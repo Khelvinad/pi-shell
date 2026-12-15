@@ -45,6 +45,10 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Validated appearance JSON import/export text workflow. Only the four Alloy style settings are shared.
 - Integrated apps opt into Alloy glass without changing the window overview.
 
+## Notification history
+- Opt-in local archive of 100 app names and summaries, with filtering and explicit deletion. No body retention; off by default.
+- Individual or grouped timeline snooze for ten minutes (hides the tracked entry in the main timeline only, not other surfaces or app-side state).
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, full activity restoration, general automation rules, advanced snapping, detailed privacy/network inspection, full app/session restoration, named scratchpads, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

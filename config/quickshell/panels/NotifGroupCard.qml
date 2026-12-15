@@ -35,6 +35,7 @@ Item {
     signal toggleExpand()
     signal dismissNotif(var notif)
     signal dismissGroup(var list)
+    signal snoozeGroup(var list)
 
     readonly property int  count: items ? items.length : 0
     readonly property bool grouped: count > 1

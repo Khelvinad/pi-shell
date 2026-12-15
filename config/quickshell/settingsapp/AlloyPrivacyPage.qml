@@ -15,5 +15,18 @@ Item {
             ESettingRow { label: "Pi Shell recording"; EText { text: globalState.recActive ? "Active" : "Inactive" } }
             ESettingRow { label: "Notification quiet mode"; EText { text: globalState.alloyEffectiveDnd ? "On" : "Off" } }
         }
+        ESection {
+            title: "Notification archive"
+            subtitle: "Optional local history of up to 100 app names and summaries. Bodies are not stored. Summaries may contain private information. Disabling clears the archive."
+            ESettingRow {
+                label: "Keep notification history"
+                ESwitch { checked: globalState.alloyArchiveEnabled; onToggled: {
+                    globalState.alloyArchiveEnabled = !globalState.alloyArchiveEnabled;
+                    if (!globalState.alloyArchiveEnabled) alloyClearArchive();
+                    savePrefs();
+                } }
+            }
+            EButton { text: "Clear saved history"; onClicked: alloyClearArchive() }
+        }
     }
 }
