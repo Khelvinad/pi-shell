@@ -29,5 +29,6 @@ else
     echo "Protected-file check needs the original baseline commit in local git history." >&2
     exit 1
 fi
+node tests/test_alloy_rules.cjs
 bash -n preview/run.sh
 echo "Backend and protected-file checks passed. QML runtime testing remains required."

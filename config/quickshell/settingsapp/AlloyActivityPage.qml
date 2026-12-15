@@ -4,11 +4,29 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import "../ui"
+import "../state/AlloyRules.js" as AlloyRules
 
 Item {
     id: activity
     anchors.fill: parent
     property string message: ""
+    readonly property var ruleTriggers: ["Recording", "Gaming panel open", "Low battery", "Focus active", "Always"]
+    readonly property var ruleConditions: ["Any power state", "Plugged in", "On battery"]
+    readonly property var ruleActions: ["Quiet notifications", "Reduce wave animation to 15 FPS"]
+    function ruleLabel(r) {
+        return ruleTriggers[AlloyRules.triggers.indexOf(r.trigger)] + " · " +
+            ruleConditions[AlloyRules.conditions.indexOf(r.condition)] + " → " +
+            ruleActions[AlloyRules.actions.indexOf(r.action)];
+    }
+    function addRule() {
+        var next = AlloyRules.sanitize(globalState.alloyRules.concat([{
+            trigger: AlloyRules.triggers[ruleTrigger.currentIndex],
+            condition: AlloyRules.conditions[ruleCondition.currentIndex],
+            action: AlloyRules.actions[ruleAction.currentIndex], enabled: true
+        }]));
+        if (next.length === globalState.alloyRules.length) { message = "Rule already exists or limit reached."; return; }
+        globalState.alloyRules = next; savePrefs();
+    }
     property string layoutResult: ""
     property string scratchResult: ""
     property var scratchWindows: []
@@ -150,6 +168,41 @@ Item {
             }
             EText { text: globalState.alloyEffectiveDnd ? "Notifications are quiet" : "Notifications are enabled" }
             EText { text: "Rules use existing shell state; no additional daemon or polling."; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+        }
+        ESection {
+            title: "Custom automation rules"
+            subtitle: "While a condition matches, the selected policy applies. It ends automatically when the condition stops matching. No commands or additional polling."
+            ESettingRow {
+                label: "Pause custom rules"
+                ESwitch { checked: globalState.alloyRulesPaused; onToggled: (v) => { globalState.alloyRulesPaused = v; savePrefs(); } }
+            }
+            EText { text: "While" }
+            ComboBox { id: ruleTrigger; Layout.fillWidth: true; model: activity.ruleTriggers }
+            EText { text: "And" }
+            ComboBox { id: ruleCondition; Layout.fillWidth: true; model: activity.ruleConditions }
+            EText { text: "Apply" }
+            ComboBox { id: ruleAction; Layout.fillWidth: true; model: activity.ruleActions }
+            EButton { text: "Add rule"; enabled: globalState.alloyRules.length < 24; onClicked: activity.addRule() }
+            Repeater {
+                model: globalState.alloyRules
+                delegate: RowLayout {
+                    required property var modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    EText { text: activity.ruleLabel(modelData); wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                    ESwitch { checked: modelData.enabled; onToggled: (v) => {
+                        var next = globalState.alloyRules.slice();
+                        next[index] = Object.assign({}, next[index], {enabled: v});
+                        globalState.alloyRules = next; savePrefs();
+                    } }
+                    EButton { text: "Remove"; onClicked: {
+                        var next = globalState.alloyRules.slice();
+                        next.splice(index, 1);
+                        globalState.alloyRules = next; savePrefs();
+                    } }
+                }
+            }
+            EText { text: globalState.alloyEconomyWave ? "Economy wave policy active" : "Normal wave animation"; wrapMode: Text.WordWrap; Layout.fillWidth: true }
         }
         ESection {
             title: "Window layout"

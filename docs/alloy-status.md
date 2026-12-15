@@ -65,8 +65,13 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Lock/greeter password surfaces, polkit and screenshot toolbar use the new visual language. Authentication and password input logic unchanged.
 - Desktop CAVA wave animation uses one repaint driver while playing, and data-driven painting otherwise. Hidden desktop visualizer skips drawing. Actual savings require local measurement.
 
+## Custom automation
+- Persistent bounded custom rules with trigger/condition/action selection, independent enable switches and global pause.
+- Temporary quiet-notification and economy desktop-wave policies combine with existing preferences without changing the manual DND state or disabling the visualizer.
+- Rules are evaluated from existing QML state, with no new daemon or polling. No arbitrary command execution, app launching, or automatic game-process detection.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, full activity restoration, general automation rule builder, snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, full activity restoration, additional automation triggers/actions, snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.

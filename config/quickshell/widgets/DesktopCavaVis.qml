@@ -70,7 +70,7 @@ Item {
 
             Timer {
                 id: waveTick
-                interval: 33; repeat: true
+                interval: globalState.alloyEconomyWave ? 67 : 33; repeat: true
                 running: cavaRoot.visible && globalState.desktopCavaStyle === "wave" && globalState.mediaStatus === "Playing"
                 onTriggered: cavaCanvas.requestPaint()
             }

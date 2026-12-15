@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import "prefs-rules.js" as PrefsRules
 import "wp-trans.js" as WpTrans
+import "../state/AlloyRules.js" as AlloyRules
 
 // prefs.json load/save and rule-based validation
 DesktopSettingsServices {
@@ -31,6 +32,8 @@ DesktopSettingsServices {
                     if (typeof pd.alloyOutlineStrength === "number" && isFinite(pd.alloyOutlineStrength)) globalState.alloyOutlineStrength = Math.max(0.15, Math.min(1, pd.alloyOutlineStrength));
                     if (typeof pd.alloyWidgetOutlines === "boolean") globalState.alloyWidgetOutlines = pd.alloyWidgetOutlines;
                     globalState.alloyNote = typeof pd.alloyNote === "string" ? pd.alloyNote.slice(0, 16000) : "";
+                    globalState.alloyRules = AlloyRules.sanitize(pd.alloyRules);
+                    globalState.alloyRulesPaused = pd.alloyRulesPaused === true;
                     globalState.alloyQuietRecording = pd.alloyQuietRecording === true;
                     globalState.alloyQuietGaming = pd.alloyQuietGaming === true;
                     globalState.alloyQuietLowBattery = pd.alloyQuietLowBattery === true;
@@ -210,6 +213,8 @@ DesktopSettingsServices {
         obj.alloyOutlineStrength = globalState.alloyOutlineStrength;
         obj.alloyWidgetOutlines = globalState.alloyWidgetOutlines;
         obj.alloyNote = globalState.alloyNote;
+        obj.alloyRules = globalState.alloyRules;
+        obj.alloyRulesPaused = globalState.alloyRulesPaused;
         obj.alloyQuietRecording = globalState.alloyQuietRecording;
         obj.alloyQuietGaming = globalState.alloyQuietGaming;
         obj.alloyQuietLowBattery = globalState.alloyQuietLowBattery;

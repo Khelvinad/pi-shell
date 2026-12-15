@@ -105,6 +105,8 @@ PrefsServices {
         delete o.alloyOutlineStrength;
         delete o.alloyWidgetOutlines;
         delete o.alloyNote;
+        delete o.alloyRules;
+        delete o.alloyRulesPaused;
         delete o.alloyQuietRecording;
         delete o.alloyQuietGaming;
         delete o.alloyQuietLowBattery;

@@ -1,4 +1,5 @@
 import QtQuick
+import "AlloyRules.js" as AlloyRules
 
 // Shell-wide state; each base type in the chain holds one domain
 PanelsState {
@@ -11,6 +12,13 @@ PanelsState {
     property bool alloyWidgetOutlines: true
     property var alloyActivities: []
     property string alloyNote: ""
+    property var alloyRules: []
+    property bool alloyRulesPaused: false
+    readonly property var alloyRuleResult: AlloyRules.evaluate(alloyRules, {
+        recording: recActive, gaming: gamingOpen, lowBattery: alloyLowBattery,
+        focus: alloyFocusActive, powerKnown: hasBattery && battPrimed, plugged: batteryPlugged
+    }, alloyRulesPaused)
+    readonly property bool alloyEconomyWave: alloyRuleResult.economyWave
     property bool alloyQuietRecording: false
     property bool alloyQuietGaming: false
     property bool alloyQuietLowBattery: false
@@ -31,7 +39,7 @@ PanelsState {
     }
     property double alloyFocusUntil: 0
     property bool alloyFocusActive: alloyFocusUntil > 0
-    readonly property bool alloyEffectiveDnd: dndEnabled || alloyFocusActive || alloyRuleQuiet
+    readonly property bool alloyEffectiveDnd: dndEnabled || alloyFocusActive || alloyRuleQuiet || alloyRuleResult.quiet
     readonly property bool alloyPrivacyVisible: settingsOpen && settingsSection === "privacy"
     function alloyStartFocus(minutes) {
         alloyFocusUntil = Date.now() + Math.max(1, Math.min(120, minutes)) * 60000;
