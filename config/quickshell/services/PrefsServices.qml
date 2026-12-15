@@ -29,6 +29,7 @@ DesktopSettingsServices {
                     globalState.alloySnapPreview = pd.alloySnapPreview === true;
                     globalState.alloyZoneDrop = pd.alloyZoneDrop === true;
                     globalState.alloyArchiveEnabled = pd.alloyArchiveEnabled === true;
+                    globalState.alloyPrivacyHistoryEnabled = pd.alloyPrivacyHistoryEnabled === true;
                     globalState.alloyClipboardExpiryHours = [0, 1, 24, 168].indexOf(pd.alloyClipboardExpiryHours) >= 0 ? pd.alloyClipboardExpiryHours : 0;
                     if (typeof pd.alloyGlassEnabled === "boolean") globalState.alloyGlassEnabled = pd.alloyGlassEnabled;
                     if (typeof pd.alloyGlassOpacity === "number" && isFinite(pd.alloyGlassOpacity)) globalState.alloyGlassOpacity = Math.max(0.55, Math.min(1, pd.alloyGlassOpacity));
@@ -227,6 +228,7 @@ DesktopSettingsServices {
         obj.alloySnapPreview = globalState.alloySnapPreview;
         obj.alloyZoneDrop = globalState.alloyZoneDrop;
         obj.alloyArchiveEnabled = globalState.alloyArchiveEnabled;
+        obj.alloyPrivacyHistoryEnabled = globalState.alloyPrivacyHistoryEnabled;
         obj.alloyClipboardExpiryHours = globalState.alloyClipboardExpiryHours;
         obj.alloyGlassEnabled = globalState.alloyGlassEnabled;
         obj.alloyGlassOpacity = globalState.alloyGlassOpacity;

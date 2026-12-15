@@ -125,8 +125,12 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Super+Shift+left drag (existing Hyprland binding) can opt into screen-edge zone preview and placement on release; normal Super+drag and its edge panning are unchanged. Disabled by default. Cancels if modifiers are released first; revalidates the active floating window and monitor before placement.
 - Tests cover logical edge/corner selection. Actual gesture behavior requires compositor testing.
 
+## Privacy session history and automation
+- Optional bounded in-memory history of observed camera/microphone transitions and shell recording state, cleared when disabled or on shell restart. Device/app names are never persisted by this feature.
+- Camera, microphone and media-playing triggers extend the declarative rules. Only enabled privacy history or camera/microphone rules keep the existing privacy watcher active outside the privacy page and bar. No additional daemon.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, additional automation triggers/actions, expanded privacy history/VPN details, application-internal document/tab restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, application-internal document/tab restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.

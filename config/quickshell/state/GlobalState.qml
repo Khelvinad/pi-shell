@@ -8,6 +8,9 @@ PanelsState {
     property bool alloyZoneDrop: false
     property var alloySnapRect: null
     property bool alloyArchiveEnabled: false
+    property bool alloyPrivacyHistoryEnabled: false
+    property var alloyPrivacyHistory: []
+    property bool alloyPrivacyObserved: false
     property int alloyClipboardExpiryHours: 0
     property var alloyArchive: []
     property bool alloyGlassEnabled: true
@@ -20,7 +23,9 @@ PanelsState {
     property bool alloyRulesPaused: false
     readonly property var alloyRuleResult: AlloyRules.evaluate(alloyRules, {
         recording: recActive, gaming: gamingOpen, lowBattery: alloyLowBattery,
-        focus: alloyFocusActive, powerKnown: hasBattery && battPrimed, plugged: batteryPlugged
+        focus: alloyFocusActive, powerKnown: hasBattery && battPrimed, plugged: batteryPlugged,
+        camera: alloyPrivacyObserved && privCamActive, microphone: alloyPrivacyObserved && privMicActive,
+        media: mediaStatus === "Playing"
     }, alloyRulesPaused)
     readonly property bool alloyEconomyWave: alloyRuleResult.economyWave
     property bool alloyQuietRecording: false
@@ -44,6 +49,7 @@ PanelsState {
     property double alloyFocusUntil: 0
     property bool alloyFocusActive: alloyFocusUntil > 0
     readonly property bool alloyEffectiveDnd: dndEnabled || alloyFocusActive || alloyRuleQuiet || alloyRuleResult.quiet
+    readonly property bool alloyPrivacyRuleNeeded: !alloyRulesPaused && alloyRules.some(function(r) { return r.enabled && (r.trigger === "camera" || r.trigger === "microphone"); })
     readonly property bool alloyPrivacyVisible: settingsOpen && settingsSection === "privacy"
     function alloyStartFocus(minutes) {
         alloyFocusUntil = Date.now() + Math.max(1, Math.min(120, minutes)) * 60000;

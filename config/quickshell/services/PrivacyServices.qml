@@ -7,9 +7,9 @@ RecordingServices {
     Process {
         id: privWatchProcess
         property int failures: 0
-        readonly property bool wanted: globalState.deferredReady && (globalState.moduleOnBars("privacy") || globalState.alloyPrivacyVisible)
+        readonly property bool wanted: globalState.deferredReady && (globalState.moduleOnBars("privacy") || globalState.alloyPrivacyVisible || globalState.alloyPrivacyHistoryEnabled || globalState.alloyPrivacyRuleNeeded)
         running: wanted
-        onWantedChanged: { failures = 0; running = wanted; }
+        onWantedChanged: { failures = 0; if (!wanted) globalState.alloyPrivacyObserved = false; running = wanted; }
         stdinEnabled: true
         command: ["python3", "-u", "-c",
         "import os, sys, json, re, select, subprocess\n" +
@@ -194,6 +194,30 @@ RecordingServices {
     Timer { id: privRefreshTimer; interval: 250; repeat: false; onTriggered: privWatchProcess.refresh() }
     Timer { id: privRevealTimer; interval: 3500; repeat: false; onTriggered: globalState.privRevealed = false }
 
+    function alloyPrivacyEvent(kind, phase, devices) {
+        if (!globalState.alloyPrivacyHistoryEnabled) return;
+        var names = [];
+        (devices || []).forEach(function(d) {
+            if (d && Array.isArray(d.apps)) d.apps.forEach(function(a) {
+                a = String(a).slice(0, 80);
+                if (names.indexOf(a) === -1 && names.length < 8) names.push(a);
+            });
+        });
+        globalState.alloyPrivacyHistory = [{kind: kind, phase: phase, apps: names.join(", "), time: Date.now()}]
+            .concat(globalState.alloyPrivacyHistory).slice(0, 100);
+    }
+    Connections {
+        target: globalState
+        function onRecActiveChanged() { alloyPrivacyEvent("Shell recording", globalState.recActive ? "Started" : "Stopped", []); }
+        function onAlloyPrivacyHistoryEnabledChanged() {
+            if (!globalState.alloyPrivacyHistoryEnabled) globalState.alloyPrivacyHistory = [];
+            else if (globalState.alloyPrivacyObserved) {
+                if (globalState.privCamActive) alloyPrivacyEvent("Camera", "Already observed", globalState.privCamDevs);
+                if (globalState.privMicActive) alloyPrivacyEvent("Microphone", "Already observed", globalState.privMicDevs);
+            }
+        }
+    }
+
     function applyPriv(raw) {
         var d;
         try { d = JSON.parse((raw || "").trim()); } catch (e) { return; }
@@ -202,8 +226,18 @@ RecordingServices {
         var mic = Array.isArray(d.mic) ? d.mic : [];
         var newCam = cam.length > 0 && !globalState.privCamActive;
         var newMic = mic.length > 0 && !globalState.privMicActive;
+        if (!globalState.alloyPrivacyObserved) {
+            if (cam.length) alloyPrivacyEvent("Camera", "Already observed", cam);
+            if (mic.length) alloyPrivacyEvent("Microphone", "Already observed", mic);
+        } else {
+            if (newCam) alloyPrivacyEvent("Camera", "Started", cam);
+            else if (!cam.length && globalState.privCamActive) alloyPrivacyEvent("Camera", "Stopped", globalState.privCamDevs);
+            if (newMic) alloyPrivacyEvent("Microphone", "Started", mic);
+            else if (!mic.length && globalState.privMicActive) alloyPrivacyEvent("Microphone", "Stopped", globalState.privMicDevs);
+        }
         globalState.privCamDevs = cam;
         globalState.privMicDevs = mic;
+        globalState.alloyPrivacyObserved = true;
         if (newCam || newMic) {
             globalState.privRevealed = true;
             privRevealTimer.restart();

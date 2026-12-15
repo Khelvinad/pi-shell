@@ -1,6 +1,6 @@
 .pragma library
 // Pure bounded rules. Actions are temporary derived policy, never shell commands.
-var triggers = ["recording", "gaming", "lowBattery", "focus", "always"];
+var triggers = ["recording", "gaming", "lowBattery", "focus", "always", "camera", "microphone", "media"];
 var conditions = ["any", "ac", "battery"];
 var actions = ["quiet", "economyWave"];
 

@@ -30,10 +30,36 @@ Item {
         ESection {
             title: "Privacy center"
             subtitle: "Observed activity from the existing privacy watcher. Not a permission manager or proof that no application is capturing."
-            ESettingRow { label: "Camera activity"; EText { text: globalState.privCamActive ? "Detected" : "None detected" } }
-            ESettingRow { label: "Microphone activity"; EText { text: globalState.privMicActive ? "Detected" : "None detected" } }
+            ESettingRow { label: "Camera activity"; EText { text: !globalState.alloyPrivacyObserved ? "Awaiting watcher" : globalState.privCamActive ? "Detected" : "None detected" } }
+            ESettingRow { label: "Microphone activity"; EText { text: !globalState.alloyPrivacyObserved ? "Awaiting watcher" : globalState.privMicActive ? "Detected" : "None detected" } }
             ESettingRow { label: "Pi Shell recording"; EText { text: globalState.recActive ? "Active" : "Inactive" } }
             ESettingRow { label: "Notification quiet mode"; EText { text: globalState.alloyEffectiveDnd ? "On" : "Off" } }
+        }
+        ESection {
+            title: "Privacy activity history"
+            subtitle: "Optional in-memory history for this shell session. Enabling keeps the existing watcher active; no app names or activity records are written to disk. This is observed activity, not comprehensive capture auditing."
+            ESettingRow {
+                label: "Record session activity"
+                ESwitch { checked: globalState.alloyPrivacyHistoryEnabled; onToggled: (v) => { globalState.alloyPrivacyHistoryEnabled = v; savePrefs(); } }
+            }
+            EButton { text: "Clear activity history"; onClicked: globalState.alloyPrivacyHistory = [] }
+            EText { text: "No observed events"; visible: globalState.alloyPrivacyHistory.length === 0 }
+            Repeater {
+                model: globalState.alloyPrivacyHistory
+                delegate: Rectangle {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    implicitHeight: eventCol.implicitHeight + 16
+                    color: pal.alloyRaised; radius: 8
+                    border.width: 1; border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength * 0.6)
+                    ColumnLayout {
+                        id: eventCol
+                        anchors.fill: parent; anchors.margins: 8
+                        EText { text: modelData.kind + " · " + modelData.phase; Layout.fillWidth: true; textFormat: Text.PlainText }
+                        EText { text: Qt.formatDateTime(new Date(modelData.time), "MMM d HH:mm:ss") + (modelData.apps ? " · " + modelData.apps : ""); Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText; color: pal.alloySecondaryText }
+                    }
+                }
+            }
         }
         ESection {
             title: "Listening sockets"

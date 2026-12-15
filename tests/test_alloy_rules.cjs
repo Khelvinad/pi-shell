@@ -13,4 +13,9 @@ assert.equal(scope.evaluate([r],state,true).quiet,false);
 assert.equal(scope.evaluate([{...r,enabled:false}],state,false).quiet,false);
 assert.equal(scope.sanitize([r,r,{...r,action:"exec"}]).length,1);
 assert.equal(scope.evaluate([{trigger:"always",condition:"any",action:"economyWave"}],{},false).economyWave,true);
+for (const trigger of ["camera","microphone","media"]) {
+    const rule = {trigger,condition:"any",action:"quiet"};
+    assert.equal(scope.evaluate([rule],{[trigger]:true},false).quiet,true);
+    assert.equal(scope.evaluate([rule],{[trigger]:false},false).quiet,false);
+}
 console.log("Alloy automation policy tests passed.");

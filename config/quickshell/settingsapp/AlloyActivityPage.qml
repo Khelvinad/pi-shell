@@ -10,7 +10,7 @@ Item {
     id: activity
     anchors.fill: parent
     property string message: ""
-    readonly property var ruleTriggers: ["Recording", "Gaming panel open", "Low battery", "Focus active", "Always"]
+    readonly property var ruleTriggers: ["Recording", "Gaming panel open", "Low battery", "Focus active", "Always", "Observed camera use", "Observed microphone use", "Media playing"]
     readonly property var ruleConditions: ["Any power state", "Plugged in", "On battery"]
     readonly property var ruleActions: ["Quiet notifications", "Reduce wave animation to 15 FPS"]
     function ruleLabel(r) {

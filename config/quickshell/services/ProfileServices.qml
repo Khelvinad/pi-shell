@@ -162,6 +162,7 @@ PrefsServices {
         delete o.alloySnapPreview;
         delete o.alloyZoneDrop;
         delete o.alloyArchiveEnabled;
+        delete o.alloyPrivacyHistoryEnabled;
         delete o.alloyClipboardExpiryHours;
         delete o.alloyGlassEnabled;
         delete o.alloyGlassOpacity;
