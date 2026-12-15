@@ -7,10 +7,14 @@
     "separator": " -  " 
   },
   "logo": {
-    "source": "~/.config/fastfetch/ascii.txt",
+    "source": "~/.config/fastfetch/me-small.txt",
     "type": "auto",
     "color": { "1": "green" },
-    "padding": { "top": 2, "right": 2 }
+    "padding": { 
+      "top": 2, 
+      "left": 4,
+      "right": 2
+    }
   },
   "modules": [
     "break",

@@ -10,10 +10,22 @@ Item {
     id: rightPanelContent
     property alias cavaTimer: cavaTimer
     property alias mediaPanel: mediaPanel
-    anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right
-    anchors.topMargin: unifiedFrame.frameTopH
-    anchors.bottomMargin: unifiedFrame.frameBottomH
-    width: (unifiedFrame.islandMode || !unifiedFrame.rightPanelEnabled) ? 0 : Math.max(unifiedFrame.rightW, unifiedFrame.edgeHoverWidth)
+    readonly property bool panelOpen: !unifiedFrame.islandMode && unifiedFrame.rightPanelEnabled && globalState.mediaMenuOpen
+    z: 100
+    width: Math.min(520, Math.max(360, parent.width - 24))
+    height: Math.min(760, Math.max(420, parent.height - unifiedFrame.topH - unifiedFrame.bottomH - 24))
+    x: 0
+    opacity: panelOpen ? 1 : 0
+    scale: panelOpen ? 1 : 0.96
+    transformOrigin: Item.TopLeft
+    Behavior on opacity { BulgeFade { opening: rightPanelContent.panelOpen } }
+    Behavior on scale { M3SpringAnim { token: "spatialDefault"; epsilon: 0.002 } }
+    Behavior on y { M3SpringAnim { token: "spatialDefault"; epsilon: 0.5 } }
+    visible: opacity > 0.01
+    enabled: panelOpen
+
+    readonly property real popupBaseY: unifiedFrame.barAtBottom ? parent.height - unifiedFrame.bottomH - height : unifiedFrame.topH
+    y: popupBaseY + (panelOpen ? 0 : -18)
 
     property bool animating: false
     onWidthChanged: {
@@ -29,31 +41,29 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "transparent"
+        color: globalState.glassMode ? ga(pal.surface, currentFrameOpacity()) : pal.surface
+        topLeftRadius: 0
+        bottomLeftRadius: 0
+        topRightRadius: m3.cPanel(20)
+        bottomRightRadius: m3.cPanel(20)
         clip: true
 
         HoverHandler {
             id: rightPanelHover
-            enabled: !unifiedFrame.islandMode && unifiedFrame.rightPanelEnabled
+            enabled: rightPanelContent.panelOpen
             onHoveredChanged: {
-                if (hovered) {
-                    mediaCloseTimer.stop();
-                    globalState.mediaPendingClose = false;
-                    if (!globalState.mediaMenuOpen) globalState.rightPanelPage = 0;
-                    globalState.mediaMenuOpen = true;
-                } else if (!mediaPanel.eqDragging) {
-                    mediaCloseTimer.restart();
-                }
+                if (hovered) mediaCloseTimer.stop()
+                else if (!mediaPanel.eqDragging) mediaCloseTimer.restart()
             }
         }
         Timer {
             id: mediaCloseTimer
-            interval: 400
-            repeat: false
+            interval: unifiedFrame.barHovered ? 220 : 180
+            repeat: true
+            running: rightPanelContent.panelOpen
             onTriggered: {
-                if (!rightPanelHover.hovered && !mediaPanel.eqDragging) {
-                    globalState.mediaMenuOpen = false;
-                }
+                if (!rightPanelHover.hovered && !unifiedFrame.barHovered && !mediaPanel.eqDragging)
+                    globalState.mediaMenuOpen = false
             }
         }
 
@@ -115,7 +125,8 @@ Item {
         Row {
             id: rightPageDotsRow
             anchors.top: parent.top
-            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: 14
             anchors.topMargin: 8
             spacing: 6
             z: 10

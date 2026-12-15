@@ -32,14 +32,50 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 4
 
-        ShotBtn { glyph: ""; active: globalState.shotTool === "pen";  onClicked: { shot.commitText(); globalState.shotTool = "pen"; } }
-        ShotBtn { glyph: ""; active: globalState.shotTool === "text"; onClicked: globalState.shotTool = "text" }
+        Item {
+            width: 88; height: 36
+            Rectangle { anchors.fill: parent; radius: 18; color: ga(pal.colorOnSurface, 0.07) }
+            Row {
+                anchors.centerIn: parent
+                spacing: 2
+                Repeater {
+                    model: [ { key: "screenshot", label: "SS" }, { key: "record", label: "REC" } ]
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool selected: globalState.shotMode === modelData.key
+                        width: modelData.key === "record" ? 42 : 38
+                        height: 30
+                        radius: 15
+                        color: selected ? pal.primary : "transparent"
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            font.family: globalState.fontSecondary
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            color: parent.selected ? pal.colorOnPrimary : pal.colorOnSurface
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: globalState.shotMode = modelData.key
+                        }
+                    }
+                }
+            }
+        }
 
         Rectangle { width: 1; height: 24; anchors.verticalCenter: parent.verticalCenter; color: ga(pal.colorOnSurface, 0.15) }
+
+        ShotBtn { visible: globalState.shotMode === "screenshot"; glyph: ""; active: globalState.shotTool === "pen"; onClicked: { shot.commitText(); globalState.shotTool = "pen"; } }
+        ShotBtn { visible: globalState.shotMode === "screenshot"; glyph: ""; active: globalState.shotTool === "text"; onClicked: globalState.shotTool = "text" }
+
+        Rectangle { visible: globalState.shotMode === "screenshot"; width: 1; height: 24; anchors.verticalCenter: parent.verticalCenter; color: ga(pal.colorOnSurface, 0.15) }
 
         Repeater {
             model: globalState.shotColors
             delegate: Item {
+                visible: globalState.shotMode === "screenshot"
                 required property var modelData
                 required property int index
                 readonly property bool sel: globalState.shotColorIdx === index
@@ -59,11 +95,12 @@ Rectangle {
             }
         }
 
-        Rectangle { width: 1; height: 24; anchors.verticalCenter: parent.verticalCenter; color: ga(pal.colorOnSurface, 0.15) }
+        Rectangle { visible: globalState.shotMode === "screenshot"; width: 1; height: 24; anchors.verticalCenter: parent.verticalCenter; color: ga(pal.colorOnSurface, 0.15) }
 
         Repeater {
             model: 3
             delegate: Item {
+                visible: globalState.shotMode === "screenshot"
                 required property int index
                 readonly property bool sel: globalState.shotSizeIdx === index
                 width: 30; height: 36
@@ -86,12 +123,47 @@ Rectangle {
             }
         }
 
-        Rectangle { width: 1; height: 24; anchors.verticalCenter: parent.verticalCenter; color: ga(pal.colorOnSurface, 0.15) }
+        Rectangle { visible: globalState.shotMode === "screenshot"; width: 1; height: 24; anchors.verticalCenter: parent.verticalCenter; color: ga(pal.colorOnSurface, 0.15) }
 
-        ShotBtn { glyph: ""; opacity: shot.history.length || shot.editingText ? 1 : 0.4; onClicked: shot.undo() }
-        ShotBtn { glyph: ""; onClicked: shot.reselect() }
-        ShotBtn { glyph: ""; onClicked: shot.finish(false) }
-        ShotBtn { glyph: ""; accent: true; onClicked: shot.finish(true) }
+        ShotBtn { visible: globalState.shotMode === "screenshot"; glyph: ""; opacity: shot.history.length || shot.editingText ? 1 : 0.4; onClicked: shot.undo() }
+        ShotBtn { visible: globalState.shotMode === "screenshot"; glyph: ""; onClicked: shot.reselect() }
+        ShotBtn { visible: globalState.shotMode === "screenshot"; glyph: ""; onClicked: shot.finish(false) }
+        ShotBtn { visible: globalState.shotMode === "screenshot"; glyph: ""; accent: true; onClicked: shot.finish(true) }
+
+        ShotBtn { visible: globalState.shotMode === "record"; glyph: globalState.recMic ? "" : ""; active: globalState.recMic; onClicked: globalState.recMic = !globalState.recMic }
+        Rectangle {
+            visible: globalState.shotMode === "record"
+            width: fullLabel.implicitWidth + 24; height: 36; radius: 18
+            color: ga(pal.colorOnSurface, 0.08)
+            border.width: 1
+            border.color: ga(pal.colorOnSurface, 0.12)
+            Text {
+                id: fullLabel
+                anchors.centerIn: parent
+                text: "FULL"
+                font.family: globalState.fontSecondary
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+                color: pal.colorOnSurface
+            }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: shot.selectFullScreen() }
+        }
+        Rectangle {
+            visible: globalState.shotMode === "record"
+            width: recLabel.implicitWidth + 24; height: 36; radius: 18
+            color: pal.error
+            Text {
+                id: recLabel
+                anchors.centerIn: parent
+                text: "●  REC"
+                font.family: globalState.fontSecondary
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+                color: pal.colorOnError
+            }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: shot.startRecording() }
+        }
+
         ShotBtn { glyph: ""; onClicked: shot.cancel() }
     }
 }

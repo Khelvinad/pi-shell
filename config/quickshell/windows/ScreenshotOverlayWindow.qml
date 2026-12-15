@@ -117,15 +117,41 @@ PanelWindow {
             }, Qt.size(tw, th));
         }
 
+        function startRecording() {
+            if (busy || phase !== "edit" || sw < 16 || sh < 16) return;
+            var ox = shotWin.screen ? shotWin.screen.x : 0;
+            var oy = shotWin.screen ? shotWin.screen.y : 0;
+            var geometry = Math.round(sw) + "x" + Math.round(sh) + "+" + Math.round(ox + sx) + "+" + Math.round(oy + sy);
+            busy = true;
+            globalState.shotClose();
+            globalState.recStartSelectedRegion(geometry);
+        }
+
+        function selectFullScreen() {
+            if (busy || phase !== "edit") return;
+            commitText();
+            strokes = [];
+            texts = [];
+            history = [];
+            curPts = [];
+            x0 = 0; y0 = 0; x1 = width; y1 = height;
+            has = true;
+        }
+
+        function confirmAction() {
+            if (globalState.shotMode === "record") startRecording();
+            else finish(true);
+        }
+
         Keys.onPressed: (e) => {
             if (shot.editingText) return;
             if (e.key === Qt.Key_Escape) { shot.cancel(); e.accepted = true; }
             else if (shot.phase === "select" && (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) { shot.selectAll(); e.accepted = true; }
             else if (shot.phase === "edit") {
                 if ((e.modifiers & Qt.ControlModifier) && e.key === Qt.Key_Z) { shot.undo(); e.accepted = true; }
-                else if ((e.modifiers & Qt.ControlModifier) && e.key === Qt.Key_C) { shot.finish(false); e.accepted = true; }
-                else if ((e.modifiers & Qt.ControlModifier) && e.key === Qt.Key_S) { shot.finish(true); e.accepted = true; }
-                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { shot.finish(true); e.accepted = true; }
+                else if ((e.modifiers & Qt.ControlModifier) && e.key === Qt.Key_C && globalState.shotMode === "screenshot") { shot.finish(false); e.accepted = true; }
+                else if ((e.modifiers & Qt.ControlModifier) && e.key === Qt.Key_S) { shot.confirmAction(); e.accepted = true; }
+                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { shot.confirmAction(); e.accepted = true; }
                 else if (e.key === Qt.Key_P) { globalState.shotTool = "pen"; e.accepted = true; }
                 else if (e.key === Qt.Key_T) { globalState.shotTool = "text"; e.accepted = true; }
             }

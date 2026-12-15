@@ -19,6 +19,7 @@ Item {
     property alias openWindowsModule: openWindowsModule
     property alias perfMorphComp: perfMorphComp
     property alias searchBtn: searchBtn
+    property alias settingsBtn: settingsBtn
     property alias topBarColumn: topBarColumn
     property alias topBarHover: topBarHover
     property alias topBarMainRow: topBarMainRow
@@ -242,6 +243,8 @@ Item {
                         IslandAudioModule { id: islandAudioModule }
 
                         IslandClockModule { id: islandClockModule }
+
+                        BarSettingsButton { id: settingsBtn }
 
                         WorkspacesModule { id: wsContainer }
 

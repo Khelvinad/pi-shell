@@ -13,7 +13,9 @@ Item {
     readonly property bool panelOpen: (unifiedFrame.islandMode && !globalState.ccFloat)
     ? (globalState.islandControlOpen && globalState.islandControlPage === 2)
     : (globalState.notchControlOpen && globalState.notchControlPage === 0)
-    visible: globalState.barModules.notifications && (count > 0 || globalState.desktopEditMode)
+    // Keep the notification entry available so users can reopen the panel after
+    // clearing its last item; only the badge should disappear at zero.
+    visible: globalState.barModules.notifications
     Layout.alignment: Qt.AlignCenter
     implicitWidth: vert ? 28 : notifBtnGrid.implicitWidth + 16
     implicitHeight: vert ? Math.max(28, notifBtnGrid.implicitHeight + 8) : 28
@@ -37,7 +39,7 @@ Item {
             visible: notifBtn.count > 0
             text: notifBtn.count > 99 ? "99+" : notifBtn.count
             font.family: globalState.fontSecondary
-            font.pixelSize: Math.round((notifBtn.vert ? 10 : 12) * globalState.fontScale)
+            font.pixelSize: Math.round((notifBtn.vert ? 10 : 15) * globalState.fontScale)
             font.weight: Font.DemiBold
             color: pal.colorOnSurface
         }

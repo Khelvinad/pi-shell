@@ -54,6 +54,7 @@ Rectangle {
         vSearchFocusTimer.restart();
     }
     function openFrom(item) {
+        globalState.notchSearchKeyboardOpen = false;
         notchSearchPopup.trigger = item;
         globalState.islandControlOpen = false;
         globalState.islandSearchOpen = false;
@@ -95,7 +96,11 @@ Rectangle {
     Connections {
         target: globalState
         function onIslandSearchOpenChanged() { searchBtn.dropFocusIfClosed(); }
-        function onNotchSearchOpenChanged()  { searchBtn.placeInput(); searchBtn.dropFocusIfClosed(); }
+        function onNotchSearchOpenChanged()  {
+            searchBtn.placeInput();
+            if (globalState.notchSearchOpen) searchBtn.focusField();
+            else searchBtn.dropFocusIfClosed();
+        }
     }
     function dropFocusIfClosed() {
         if (!globalState.islandSearchOpen && !globalState.notchSearchOpen && topSearchInputHome.topSearchInput.activeFocus) {

@@ -236,7 +236,8 @@ ProfileServices {
         "hyprctl keyword decoration:shadow:color \"$SHADOWCOLOR\" >/dev/null 2>&1\n" +
         "hyprctl eval \"hl.config({ general = { layout = '${LAYOUT}' } })\" >/dev/null 2>&1\n" +
         "hyprctl keyword general:layout \"$LAYOUT\" >/dev/null 2>&1\n" +
-        "hyprctl eval \"hl.window_rule({ name = \\\"todas-flotantes\\\", match = { class = \\\".*\\\" }, float = ${ALLFLOATBOOL} })\" >/dev/null 2>&1\n" +
+        "hyprctl eval \"hl.window_rule({ name = \\\"todas-flotantes\\\", match = { class = \\\".*\\\" }, float = true, enabled = ${ALLFLOATBOOL} })\" >/dev/null 2>&1\n" +
+        "hyprctl eval \"hl.window_rule({ name = \\\"iridium-settings-float\\\", match = { class = \\\"org.quickshell\\\", title = \\\"Iridum Settings\\\" }, float = true })\" >/dev/null 2>&1\n" +
         "hyprctl eval \"hl.window_rule({ name = \\\"kitty-transparency\\\", match = { class = \\\"kitty\\\" }, opacity = ${KITTYOP} })\" >/dev/null 2>&1\n" +
         "hyprctl keyword windowrulev2 \"opacity ${KITTYOP} override,class:^(kitty)$\" >/dev/null 2>&1\n" +
         "mkdir -p \"$HOME/.config/hypr\"\n" +

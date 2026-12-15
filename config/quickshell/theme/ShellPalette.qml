@@ -8,6 +8,8 @@ QtObject {
     function pick(preset, mat, light, dark) { return _preset ? preset : (gs.walLoaded ? mat : (_light ? light : dark)) }
     readonly property bool _light: gs.colorMode === "light"
     readonly property bool _preset: gs.paletteSource === "preset" && gs.presetApplyQuickshell
+    // Brain Shell's neutral base with Iridium's Matugen-driven accent colors.
+    readonly property bool _brainNeutrals: gs.paletteSource === "matugen"
     readonly property bool switching: _anim.running || _instantHold
     // Jump to the new palette in one frame (palette reveal); `switching` makes M3ColorAnim jump too
     property bool instant: false
@@ -19,17 +21,17 @@ QtObject {
             primary: pick(roles.primary, gs.matPrimary, "#6750A4", "#D0BCFF"),
             colorOnPrimary: pick(roles.colorOnPrimary, gs.matOnPrimary, "#FFFFFF", "#381E72"),
             primaryCont: pick(roles.primaryCont, gs.matPrimaryContainer, "#EADDFF", "#4F378B"),
-            surface: pick(roles.surface, gs.matSurface, "#FFFBFE", "#1C1B1F"),
-            surfaceElevated: pick(roles.surfaceElevated, gs.matSurfaceContainer, "#F3EDF7", "#2A2535"),
-            surfaceHigh: pick(roles.surfaceHigh, gs.matSurfaceContainerHigh, "#ECE6F0", "#332E45"),
-            surfacePop: pick(roles.surfacePop, gs.matSurfaceContainerHighest, "#E6E0E9", "#3D3655"),
-            surfaceDeep: pick(roles.surfaceDeep, gs.matSurfaceContainerLow, "#F7F2FA", "#1E1B26"),
-            surfaceLowest: pick(roles.surfaceLowest, gs.matSurfaceContainerLowest, "#FFFFFF", "#0F0D13"),
-            surfaceVar: pick(roles.surfaceVar, gs.matSurfaceVariant, "#E7E0EC", "#49454F"),
-            colorOnSurface: pick(roles.colorOnSurface, gs.matOnSurface, "#1D1B20", "#E6E1E5"),
-            colorOnSurfVar: pick(roles.colorOnSurfVar, gs.matOnSurfaceVariant, "#49454F", "#CAC4D0"),
-            muted: pick(roles.muted, gs.matOutline, "#79747E", "#8E8A93"),
-            mutedDeep: pick(roles.mutedDeep, gs.matOutlineVariant, "#CAC4D0", "#49454F"),
+            surface: _brainNeutrals ? "#0B0B0B" : pick(roles.surface, gs.matSurface, "#FFFBFE", "#1C1B1F"),
+            surfaceElevated: _brainNeutrals ? "#111111" : pick(roles.surfaceElevated, gs.matSurfaceContainer, "#F3EDF7", "#2A2535"),
+            surfaceHigh: _brainNeutrals ? "#191919" : pick(roles.surfaceHigh, gs.matSurfaceContainerHigh, "#ECE6F0", "#332E45"),
+            surfacePop: _brainNeutrals ? "#222222" : pick(roles.surfacePop, gs.matSurfaceContainerHighest, "#E6E0E9", "#3D3655"),
+            surfaceDeep: _brainNeutrals ? "#050505" : pick(roles.surfaceDeep, gs.matSurfaceContainerLow, "#F7F2FA", "#1E1B26"),
+            surfaceLowest: _brainNeutrals ? "#000000" : pick(roles.surfaceLowest, gs.matSurfaceContainerLowest, "#FFFFFF", "#0F0D13"),
+            surfaceVar: _brainNeutrals ? "#292929" : pick(roles.surfaceVar, gs.matSurfaceVariant, "#E7E0EC", "#49454F"),
+            colorOnSurface: _brainNeutrals ? "#FFFFFF" : pick(roles.colorOnSurface, gs.matOnSurface, "#1D1B20", "#E6E1E5"),
+            colorOnSurfVar: _brainNeutrals ? "#C4C4C4" : pick(roles.colorOnSurfVar, gs.matOnSurfaceVariant, "#49454F", "#CAC4D0"),
+            muted: _brainNeutrals ? "#8A8A8A" : pick(roles.muted, gs.matOutline, "#79747E", "#8E8A93"),
+            mutedDeep: _brainNeutrals ? "#343434" : pick(roles.mutedDeep, gs.matOutlineVariant, "#CAC4D0", "#49454F"),
             secondaryCont: pick(roles.secondaryCont, gs.matSecondaryContainer, "#E8DEF8", "#4A4458"),
             tertiary: pick(roles.tertiary, gs.matTertiary, "#7D5260", "#EFB8C8"),
             accent: pick(roles.accent, gs.matSecondary, "#625B71", "#CCC2DC"),

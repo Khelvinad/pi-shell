@@ -14,7 +14,7 @@ Item {
     property alias btnHover: clockBtnHover
     visible: globalState.barModules.clock
     implicitWidth: islandClockModule.vert ? Math.max(28, vClockCol.implicitWidth) : islandClockCol.implicitWidth
-    implicitHeight: islandClockModule.vert ? vClockCol.implicitHeight + 4 : 28
+    implicitHeight: islandClockModule.vert ? vClockCol.implicitHeight + 4 : 36
     Layout.alignment: Qt.AlignCenter
 
     property string timeText: "--:--"
@@ -114,7 +114,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: islandClockModule.vAmPm !== ""
             text: islandClockModule.vAmPm
-            font.family: globalState.fontSecondary; font.pixelSize: Math.round(8 * globalState.fontScale); font.weight: Font.Medium
+            font.family: globalState.fontSecondary; font.pixelSize: Math.round(14 * globalState.fontScale); font.weight: Font.Medium
             color: pal.colorOnSurfVar
         }
     }
@@ -126,13 +126,13 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: islandClockModule.timeText
-            font.family: globalState.fontPrimary; font.pixelSize: Math.round(11 * globalState.fontScale); font.weight: Font.DemiBold
+            font.family: globalState.fontPrimary; font.pixelSize: Math.round(20 * globalState.fontScale); font.weight: Font.DemiBold
             color: pal.colorOnSurface
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: islandClockModule.dateText
-            font.family: globalState.fontSecondary; font.pixelSize: Math.round(8 * globalState.fontScale); font.weight: Font.Medium
+            font.family: globalState.fontSecondary; font.pixelSize: Math.round(14 * globalState.fontScale); font.weight: Font.Medium
             color: pal.colorOnSurfVar
         }
     }

@@ -66,9 +66,11 @@ BarLayoutState {
 
     property bool calendarMenuOpen: false
     property bool mediaMenuOpen:    false
+    property bool mediaPinned:      false
     property bool windowPreviewOpen: false
     property bool notchMediaOpen:   false
     property bool notchSearchOpen:  false
+    property bool notchSearchKeyboardOpen: false
     property bool wsPreviewOpen:    false
     property bool   netBulgeOpen:   false
     property string netBulgeKind:   "wifi"
@@ -175,6 +177,7 @@ BarLayoutState {
 
     onMediaMenuOpenChanged: {
         if (!mediaMenuOpen) {
+            mediaPinned = false;
             if (wifiViewOpen)      closeWifiView();
             if (btDevicesViewOpen) closeBtDevicesView();
         }

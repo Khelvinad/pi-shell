@@ -103,6 +103,21 @@ Item {
     RightPanel { id: rightPanelContent }
 
     Item {
+        id: controlPopoverKeys
+        focus: globalState.mediaMenuOpen
+        Keys.onEscapePressed: (event) => {
+            event.accepted = true
+            globalState.mediaMenuOpen = false
+        }
+        Connections {
+            target: globalState
+            function onMediaMenuOpenChanged() {
+                if (globalState.mediaMenuOpen) controlPopoverKeys.forceActiveFocus()
+            }
+        }
+    }
+
+    Item {
         id: bottomBarContent
         anchors.left: parent.left; anchors.right: parent.right
         height: unifiedFrame.bottomH

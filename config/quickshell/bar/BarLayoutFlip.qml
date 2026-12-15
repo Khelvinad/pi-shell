@@ -19,6 +19,7 @@ Item {
             case "search":     return [searchBtn, searchSeparator];
             case "audio":      return [islandAudioModule];
             case "clock":      return [islandClockModule];
+            case "settings":   return [settingsBtn];
             case "workspaces": return [wsContainer];
             case "windows":    return [openWindowsModule];
             case "gaming":     return [barGroupRight.gamingBtn];

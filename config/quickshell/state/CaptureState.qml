@@ -9,6 +9,7 @@ MediaState {
     property string recResolution:   "native"
     property bool   recRegion:       false
     property bool   recRegionPicking: false
+    property string recPendingGeometry: ""
     property bool   recStarting:     false
     property bool   recActive:       false
     property bool   recPaused:       false
@@ -107,11 +108,18 @@ MediaState {
         recStartDelay.restart();
     }
 
+    function recStartSelectedRegion(geometry) {
+        if (!geometry || recBusy || lockScreenActive) return;
+        recPendingGeometry = geometry;
+        recStart("");
+    }
+
     function recTogglePause() { if (recActive && !recSaving && recProcess.running) recProcess.write("pause\n"); }
 
     function recStop() {
-        if (recStartDelay.running) { recStartDelay.stop(); recStarting = false; return; }
-        if (recRegionPicking) { recRegionPicking = false; recStarting = false; return; }
+        if (recStartDelay.running) { recStartDelay.stop(); recStarting = false; recPendingGeometry = ""; return; }
+        if (recRegionLaunchDelay.running) { recRegionLaunchDelay.stop(); recStarting = false; recPendingGeometry = ""; return; }
+        if (recRegionPicking) { recRegionPicking = false; recStarting = false; recPendingGeometry = ""; return; }
         if (recProcess.running && !recSaving) recProcess.write("stop\n");
     }
 
@@ -127,6 +135,7 @@ MediaState {
     property int    ssPopupNonce:     0
     property bool   waitingForGrabRelease: false
     property int    selectCaptureTrigger:  0
+    property string shotMode:       "screenshot"
     property bool   shotPreparing: false
     property bool   shotPicking:   false
     property string shotFrozen:    ""
@@ -140,6 +149,7 @@ MediaState {
 
     function shotStart() {
         if (lockScreenActive || shotPicking || shotPreparing) return;
+        shotMode = "screenshot";
         shotPreparing = true;
         shotMonitor = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
         shotFreezeDelay.restart();

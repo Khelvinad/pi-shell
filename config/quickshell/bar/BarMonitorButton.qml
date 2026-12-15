@@ -114,7 +114,7 @@ Item {
                 transform: Translate { y: monBtn.vert ? -(flowerIcon.height + 5) : 0 }
                 text: Math.round(monBtn.cpu) + (monBtn.vert ? "" : "%")
                 font.family: globalState.fontSecondary
-                font.pixelSize: Math.round((monBtn.vert ? (monBtn.cpu >= 99.5 ? 8 : 10) : 12) * globalState.fontScale)
+                font.pixelSize: Math.round((monBtn.vert ? (monBtn.cpu >= 99.5 ? 8 : 10) : 15) * globalState.fontScale)
                 font.weight: Font.Bold
                 font.features: { "tnum": 1 }
                 // high load: ink over the liquid once it reaches the number (~55 %), else over the empty track

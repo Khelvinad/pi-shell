@@ -9,7 +9,7 @@ if not appearance_ok or type(appearance) ~= "table" then
         kitty_opacity  = 1.0,
         rounding       = 30,
         layout         = "dwindle",
-        all_floating   = true,
+        all_floating   = false,
     }
 end
 
@@ -17,7 +17,7 @@ local appearance_rounding = appearance.rounding or 30
 local appearance_layout = appearance.layout or "dwindle"
 local appearance_all_floating
 if appearance.all_floating == nil then
-    appearance_all_floating = true
+    appearance_all_floating = false
 else
     appearance_all_floating = appearance.all_floating
 end
@@ -81,10 +81,10 @@ hl.on("hyprland.start", function()
 
     -- No Mesa worker threads (~7 MB per GL context instead of ~16 MB); no huge pages and faster
     -- page release, so the shell's RAM shrinks back when panels close.
-    hl.exec_cmd('env MALLOC_CONF="background_thread:true,narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,thp:never,metadata_thp:disabled" GALLIUM_THREAD=0 mesa_glthread=false quickshell')
+    hl.exec_cmd('env MALLOC_CONF="background_thread:true,narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,thp:never,metadata_thp:disabled" GALLIUM_THREAD=0 mesa_glthread=false ~/.local/bin/quickshell')
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("python3 ~/.config/hypr/scripts/infinite_desktop_core.py 1.6 > $XDG_RUNTIME_DIR/infinite-desktop.log 2>&1")
-    hl.exec_cmd("python3 ~/.config/hypr/scripts/auto_layout_mode.py")
+    -- Preserve compositor-selected floating state for menus, dialogs and popups.
 
     -- The shell is the polkit agent (services/PolkitServices.qml), so polkit-gnome is not started
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
@@ -104,13 +104,38 @@ hl.layer_rule({ match = { namespace = "^quickshell:edit-backdrop$" }, blur = tru
 hl.window_rule({
     name  = "todas-flotantes",
     match = { class = ".*" },
-    float = appearance_all_floating,
+    float = true,
+    enabled = appearance_all_floating,
 })
+
+-- Iridium Settings is a normal Quickshell window; keep it floating even when
+-- the global all-windows-floating preference is off.
+hl.window_rule({
+    name  = "iridium-settings-float",
+    match = { class = "org.quickshell", title = "Iridum Settings" },
+    float = true,
+    center = true,
+})
+hl.window_rule({
+    name  = "iridium-quickshell-windows-float",
+    match = { class = "org.quickshell" },
+    float = true,
+    center = true,
+})
+
+local function floatIridiumSettings(w)
+    if w.class == "org.quickshell" and w.title == "Iridum Settings" then
+        hl.dispatch(hl.dsp.window.float({ action = "set", window = "address:" .. w.address }))
+    end
+end
+hl.on("window.open", floatIridiumSettings)
+hl.on("window.title", floatIridiumSettings)
 
 hl.window_rule({
     name    = "kitty-transparency",
     match   = { class = "kitty" },
-    opacity = tostring(appearance.kitty_opacity or 1.0),
+    -- active from appearance.lua, inactive 0.5; override so the global inactive 0.5 doesn't stack
+    opacity = tostring(appearance.kitty_opacity or 1.0) .. " override 0.5 override",
 })
 
 hl.window_rule({
@@ -161,10 +186,13 @@ hl.animation({ leaf = "workspaces",  enabled = true, speed = 8,  spring = "elast
 
 
 hl.config({
+    input = {
+        touchpad = { natural_scroll = true },
+    },
     decoration = {
         rounding         = appearance_rounding,
         active_opacity   = 1.0,
-        inactive_opacity = 1.0,
+        inactive_opacity = 0.5,
 
         shadow = {
             enabled      = appearance.shadow_enabled,
@@ -190,6 +218,25 @@ hl.config({
 
 local mainMod = "SUPER"
 
+-- Brain Shell era binds restored
+-- Win+Tab cycles focus through windows on the current workspace (Windows-style)
+hl.bind("SUPER + TAB", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/focus_next_window.py next")) -- @kb:next_window
+hl.bind("SUPER + SHIFT + TAB", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/focus_next_window.py prev")) -- @kb:prev_window
+hl.bind("SUPER + CTRL + TAB", hl.dsp.exec_cmd("~/.config/hypr/scripts/focus_next_monitor.sh")) -- @kb:focus_next_monitor
+hl.bind("SUPER + V", hl.dsp.exec_cmd("qs -p ~/.config/quickshell ipc call clipboard toggle")) -- @kb:clipboard
+hl.bind("SUPER + C", hl.dsp.exec_cmd("qs -p ~/.config/quickshell ipc call clipboard toggle")) -- @kb:clipboard_alt
+
+-- XF86 media / brightness keys (Brain Shell era)
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+")) -- @kb:vol_up
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")) -- @kb:vol_down
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")) -- @kb:vol_mute
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lower")) -- @kb:brightness_down
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("swayosd-client --brightness raise")) -- @kb:brightness_up
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next")) -- @kb:media_next
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause")) -- @kb:media_pause
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause")) -- @kb:media_play
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous")) -- @kb:media_prev
+
 hl.bind("SUPER + W", hl.dsp.global("quickshell:toggleWallpaperPicker")) -- @kb:wallpaper_picker
 
 -- Workspaces
@@ -197,7 +244,10 @@ hl.bind("SUPER + Z", hl.dsp.focus({ workspace = "-1" })) -- @kb:ws_prev
 hl.bind("SUPER + X", hl.dsp.focus({ workspace = "+1" })) -- @kb:ws_next
 hl.bind("SUPER + SHIFT + Z", hl.dsp.window.move({ workspace = "-1" })) -- @kb:ws_prev_move
 hl.bind("SUPER + SHIFT + X", hl.dsp.window.move({ workspace = "+1" })) -- @kb:ws_next_move
-hl.bind("SUPER + S", hl.dsp.global("quickshell:toggleLayoutMode")) -- @kb:layout_toggle
+-- Keep Brain_Shell's special-workspace chords; Iridium's layout toggle is on Alt+S.
+hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("")) -- @kb:special_workspace
+hl.bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special" })) -- @kb:move_to_special_workspace
+hl.bind("SUPER + ALT + S", hl.dsp.global("quickshell:toggleLayoutMode")) -- @kb:layout_toggle
 
 hl.bind("SUPER + 1", hl.dsp.focus({ workspace = 1 })) -- @kb:ws_focus_1
 hl.bind("SUPER + 2", hl.dsp.focus({ workspace = 2 })) -- @kb:ws_focus_2
@@ -215,34 +265,43 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 hl.bind("SUPER + SHIFT + mouse:272", hl.dsp.window.drag(), { mouse = true })
 
-hl.bind("SUPER + Q", hl.dsp.exec_cmd("kitty")) -- @kb:launch_terminal
-hl.bind("SUPER + C", hl.dsp.window.close()) -- @kb:close_window
-hl.bind("SUPER + F", hl.dsp.exec_cmd('grim -g "$(slurp)"')) -- @kb:screenshot
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty")) -- @kb:launch_terminal
+hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("kitty", { float = true, size = "700 400", center = true })) -- @kb:launch_floating_terminal
+hl.bind("SUPER + Q", hl.dsp.window.close()) -- @kb:close_window
+hl.bind("SUPER + F", hl.dsp.exec_cmd("firefox")) -- @kb:browser
+hl.bind("SUPER + B", hl.dsp.exec_cmd('xdg-open "https://"')) -- @kb:open_web
+hl.bind("ALT + P", hl.dsp.exec_cmd("qs -p ~/.config/quickshell ipc call capture toggle")) -- @kb:capture
+hl.bind("Print", hl.dsp.exec_cmd("qs -p ~/.config/quickshell ipc call capture toggle")) -- @kb:capture_print
+hl.bind("SUPER + Print", hl.dsp.exec_cmd("qs -p ~/.config/quickshell ipc call capture toggle")) -- @kb:screenshot
 
-hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" })) -- @kb:float_toggle
-hl.bind("SUPER + D", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/floating_tile_toggle.py")) -- @kb:float_tile_toggle
+hl.bind("SUPER + SHIFT + SPACE", hl.dsp.window.float({ action = "toggle" })) -- @kb:float_toggle
+hl.bind("SUPER + G", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/floating_tile_toggle.py")) -- @kb:float_tile_toggle
 
-hl.bind("SUPER + left",  hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/navigate_windows.py left")) -- @kb:nav_left
-hl.bind("SUPER + right", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/navigate_windows.py right")) -- @kb:nav_right
-hl.bind("SUPER + up",    hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/navigate_windows.py up")) -- @kb:nav_up
-hl.bind("SUPER + down",  hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/navigate_windows.py down")) -- @kb:nav_down
+-- Win + arrows switch workspace; window navigation stays on H/L
+hl.bind("SUPER + left", hl.dsp.focus({ workspace = "-1" })) -- @kb:ws_prev_arrow
+hl.bind("SUPER + right", hl.dsp.focus({ workspace = "+1" })) -- @kb:ws_next_arrow
+hl.bind("SUPER + H", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/navigate_windows.py left")) -- @kb:nav_left
+hl.bind("SUPER + L", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/navigate_windows.py right")) -- @kb:nav_right
+hl.bind("SUPER + K", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/navigate_windows.py up")) -- @kb:nav_up
+hl.bind("SUPER + J", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/navigate_windows.py down")) -- @kb:nav_down
 
 hl.bind("SUPER + ALT + left",  hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window_tiled.py left"), { repeating = true }) -- @kb:move_tiled_left
 hl.bind("SUPER + ALT + right", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window_tiled.py right"), {repeating = true}) -- @kb:move_tiled_right
 hl.bind("SUPER + ALT + up",    hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window_tiled.py up"), {repeating = true}) -- @kb:move_tiled_up
 hl.bind("SUPER + ALT + down",  hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window_tiled.py down"), {repeating = true}) -- @kb:move_tiled_down
 
-hl.bind("SUPER + SHIFT + left",  hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window.py left"), { repeating = true }) -- @kb:move_window_left
-hl.bind("SUPER + SHIFT + right", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window.py right"), { repeating = true }) -- @kb:move_window_right
-hl.bind("SUPER + SHIFT + up",    hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window.py up"), { repeating = true }) -- @kb:move_window_up
-hl.bind("SUPER + SHIFT + down",  hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window.py down"), { repeating = true }) -- @kb:move_window_down
+hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window.py left"), { repeating = true }) -- @kb:move_window_left
+hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window.py right"), { repeating = true }) -- @kb:move_window_right
+hl.bind("SUPER + SHIFT + K", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window.py up"), { repeating = true }) -- @kb:move_window_up
+hl.bind("SUPER + SHIFT + J", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/move_window.py down"), { repeating = true }) -- @kb:move_window_down
 
-hl.bind("SUPER + CTRL + left",  hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/resize_window.py left"), { repeating = true }) -- @kb:resize_window_left
-hl.bind("SUPER + CTRL + right", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/resize_window.py right"), { repeating = true }) -- @kb:resize_window_right
-hl.bind("SUPER + CTRL + up",    hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/resize_window.py up"), { repeating = true }) -- @kb:resize_window_up
-hl.bind("SUPER + CTRL + down",  hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/resize_window.py down"), { repeating = true }) -- @kb:resize_window_down
+hl.bind("SUPER + CTRL + H", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/resize_window.py left"), { repeating = true }) -- @kb:resize_window_left
+hl.bind("SUPER + CTRL + L", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/resize_window.py right"), { repeating = true }) -- @kb:resize_window_right
+hl.bind("SUPER + CTRL + K", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/resize_window.py up"), { repeating = true }) -- @kb:resize_window_up
+hl.bind("SUPER + CTRL + J", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/resize_window.py down"), { repeating = true }) -- @kb:resize_window_down
 
 hl.bind("SUPER + SPACE", hl.dsp.global("quickshell:toggleControlCenter")) -- @kb:control_center
+hl.bind("SUPER + D", hl.dsp.exec_cmd("qs -p ~/.config/quickshell ipc call appsearch toggle")) -- @kb:app_search
 
 -- Super + A, then ←/→: previous/next wallpaper, with its profile
 hl.bind("SUPER + A", hl.dsp.submap("perfiles"), { description = "Modo wallpapers" })
@@ -257,8 +316,8 @@ hl.define_submap("perfiles", "reset", function()
     hl.bind("catchall",      hl.dsp.submap("reset"))
 end)
 
-hl.bind("SUPER + G",   hl.dsp.global("quickshell:toggleGamingPanel"))    -- @kb:gaming_panel
-hl.bind("SUPER + Tab", hl.dsp.global("quickshell:toggleWindowSwitcher")) -- @kb:window_switcher
+hl.bind("SUPER + SHIFT + G", hl.dsp.global("quickshell:toggleGamingPanel")) -- @kb:gaming_panel
+hl.bind("SUPER + grave", hl.dsp.global("quickshell:toggleWindowSwitcher")) -- @kb:window_switcher
 hl.bind("SUPER + E",   hl.dsp.global("quickshell:toggleFileExplorer"))   -- @kb:file_explorer
 hl.bind("SUPER + T",   hl.dsp.global("quickshell:toggleTextEditor"))     -- @kb:text_editor
 hl.bind("SUPER + M",   hl.dsp.global("quickshell:toggleMusicPlayer"))    -- @kb:music_player
@@ -268,3 +327,6 @@ hl.config({
         cm_auto_hdr = 0,
     },
 })
+
+-- Return monitor canvas zoom to its baseline.
+hl.bind("SUPER + CTRL + 0", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/zoom_canvas.py reset")) -- @kb:zoom_reset

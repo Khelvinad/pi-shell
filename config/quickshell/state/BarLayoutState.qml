@@ -2,11 +2,11 @@ import QtQuick
 
 // Bar module layouts, extra bars per edge and the notch control-center / overview editor
 AppsState {
-    readonly property var barModuleKeys: ["control", "search", "audio", "clock", "workspaces", "windows", "gaming", "clipboard", "privacy", "notifications", "wifi", "bluetooth", "battery", "session", "weather", "monitor"]
-    property var barLayoutIsland: ["audio", "monitor", "weather", "clipboard", "clock", "notifications", "workspaces", "bluetooth", "wifi", "session"]
+    readonly property var barModuleKeys: ["control", "search", "audio", "clock", "settings", "workspaces", "windows", "gaming", "clipboard", "privacy", "notifications", "wifi", "bluetooth", "battery", "session", "weather", "monitor"]
+    property var barLayoutIsland: ["audio", "monitor", "weather", "clipboard", "clock", "notifications", "settings", "workspaces", "bluetooth", "wifi", "session"]
 
     property var barLayoutNotch: ({
-        left:   ["audio", "monitor", "weather", "clipboard"],
+        left:   ["audio", "monitor", "weather", "clipboard", "settings", "workspaces"],
         center: ["clock"],
         right:  ["notifications", "workspaces", "bluetooth", "wifi", "session"]
     })
@@ -79,7 +79,7 @@ AppsState {
     function pillSpacing(size, pills) { return pills ? barModuleGap + 2 * pillPadU(size) : barModuleGap; }
     function barEdgeFree(edge) { return edge !== topBarPosition && !extraBarAt(edge); }
     function barContentScale(s) {
-        if (s >= barBaseSize) return s / barBaseSize;
+        if (s >= 40) return Math.max(1, s / barBaseSize);
         return Math.min(s / 36, 0.62 + 0.38 * (s - 24) / (barBaseSize - 24));
     }
     function clampBarSize(v) { return Math.round(Math.max(barSizeMin, Math.min(barSizeMax, Number(v) || barBaseSize))); }

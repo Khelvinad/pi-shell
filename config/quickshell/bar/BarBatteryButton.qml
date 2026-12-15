@@ -41,7 +41,7 @@ Item {
             visible: globalState.hasBattery
             Layout.alignment: Qt.AlignHCenter
             text: battBtn.vert ? ("" + globalState.batteryPercent) : (globalState.batteryPercent + "%")
-            font.family: globalState.fontSecondary; font.pixelSize: Math.round((battBtn.vert ? 10 : 12) * globalState.fontScale); font.weight: Font.Medium
+            font.family: globalState.fontSecondary; font.pixelSize: Math.round((battBtn.vert ? 10 : 15) * globalState.fontScale); font.weight: Font.Medium
             color: pal.colorOnSurfVar
         }
     }

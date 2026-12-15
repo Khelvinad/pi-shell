@@ -13,15 +13,15 @@
 ; fragment_shader = bar_spectrum.frag
 
 [color]
-background = '#111416'
+background = '#141313'
 
 gradient = 1
 
-gradient_color_1 = '#EDD1AF'
+gradient_color_1 = '#D1D1D1'
 
-gradient_color_2 = '#8FB7D2'
+gradient_color_2 = '#B0AFAF'
 
-gradient_color_3 = '#7b98b6'
+gradient_color_3 = '#949393'
 
 [smoothing]
 

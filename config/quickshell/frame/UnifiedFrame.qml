@@ -80,9 +80,12 @@ PanelWindow {
 
     exclusionMode: ExclusionMode.Ignore
 
-    readonly property real zoomK: 1 / Math.max(0.05, globalState.desktopZoom)
-    readonly property real contentW: width / zoomK
-    readonly property real contentH: height / zoomK
+    onWidthChanged: Hyprland.refreshMonitors()
+    onHeightChanged: Hyprland.refreshMonitors()
+    readonly property var zoomMonitor: Hyprland.monitorFor(screen)
+    readonly property real zoomK: 1 / Math.max(0.05, zoomMonitor ? zoomMonitor.scale : 1)
+    readonly property real contentW: zoomMonitor ? zoomMonitor.width : screen.width / zoomK
+    readonly property real contentH: zoomMonitor ? zoomMonitor.height : screen.height / zoomK
     onZoomKChanged: Qt.callLater(function() { if (unifiedFrame.mask) unifiedFrame.mask.changed() })
 
     readonly property real topBaseH: globalState.barSize
@@ -99,7 +102,7 @@ PanelWindow {
     readonly property real notchPanelTargetH: 690
     readonly property real notchPanelLeftX:  barVertical ? frameShape.width * 0.07 : frameShape.width / 6
     readonly property real notchPanelRightX: barVertical ? frameShape.width * 0.93 : frameShape.width * 5 / 6
-    readonly property bool rightPanelEnabled: false
+    readonly property bool rightPanelEnabled: true
     property var wifiPromptFieldRef: null
     property var btPromptFieldRef: null
     readonly property var islandControlPageHv: [680, 760, 560, 640]
@@ -143,6 +146,9 @@ PanelWindow {
     }
     Connections {
         target: globalState
+        function onMediaMenuOpenChanged() {
+            if (unifiedFrame.mask) unifiedFrame.mask.changed()
+        }
         function onIslandSearchOpenChanged() {
             if (globalState.islandSearchOpen) unifiedFrame.syncSearchCount(true);
             else { unifiedFrame.searchResultsHovered = false; unifiedFrame.searchCatchOn = false; }
@@ -275,9 +281,9 @@ PanelWindow {
     readonly property real frameBottomBaseH: barEdges.edgeSize("bottom")
     readonly property bool leftPanelEnabled: false
     property real leftW:   ncSideLeftOpen ? Math.max(ncSideW, barEdges.leftBaseW)
-    : (leftPanelEnabled && globalState.calendarMenuOpen) ? (globalState.leftPanelPage === 1 ? (unifiedFrame.contentW / 6) : 280) : barEdges.leftBaseW
+    : barEdges.leftBaseW
     property real rightW:  ncSideRightOpen ? Math.max(ncSideW, barEdges.rightBaseW)
-    : (globalState.mediaMenuOpen && !unifiedFrame.islandMode && unifiedFrame.rightPanelEnabled) ? (globalState.rightPanelPage === 1 ? (unifiedFrame.contentW / 8) : (unifiedFrame.contentW / 5)) : barEdges.rightBaseW
+    : barEdges.rightBaseW
     readonly property real rTop:    (!barAtBottom || bottomH > 0.5) ? globalState.cornerR : 0
     readonly property real rBottom: (barAtBottom || bottomH > 0.5) ? globalState.cornerR : 0
 
@@ -564,7 +570,7 @@ PanelWindow {
         Region { item: desktopEmptyContextMenu.open ? desktopEmptyContextMenu : null }
         Region { item: globalState.frameEffectivelyHidden ? null : bottomBarContent }
         Region { item: globalState.frameEffectivelyHidden ? null : leftPanelContent }
-        Region { item: globalState.frameEffectivelyHidden ? null : rightPanelContent }
+        Region { item: (globalState.frameEffectivelyHidden || !globalState.mediaMenuOpen) ? null : rightPanelContent }
         Region { item: (globalState.frameEffectivelyHidden || !globalState.powerMenuOpen) ? null : powerMenuPopup }
         Region { item: (globalState.frameEffectivelyHidden || !globalState.windowPreviewOpen) ? null : windowPreviewPopup }
         Region { item: (globalState.frameEffectivelyHidden || !notchMediaPopup.isOpen) ? null : notchMediaPopup }

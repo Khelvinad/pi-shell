@@ -17,7 +17,7 @@ QtObject {
         { key: "google",  label: "Google Sans",       pkg: "ttf-google-sans",       exact: ["Google Sans", "Google Sans Text", "Google Sans Flex"], match: /^google\s*sans/i },
         { key: "dmsans",  label: "DM Sans",           pkg: "ttf-dm-sans",           exact: ["DM Sans"],                                           match: /^dm\s*sans/i },
         { key: "jakarta", label: "Plus Jakarta Sans", pkg: "ttf-plus-jakarta-sans", exact: ["Plus Jakarta Sans"],                                 match: /plus\s*jakarta/i },
-        { key: "nothing", label: "Nothing",           pkg: "ttf-nothing-font-git",  exact: ["NType82", "NType 82", "Ndot 57", "Ndot57", "Ndot 55", "Nothing Font (5x7)"], match: /nothing|ndot|ntype/i }
+        { key: "nothing", label: "Nothing",           pkg: "ttf-nothing-font-git",  exact: ["Ndot77JPExtended", "NType82", "NType 82", "Ndot 57", "Ndot57", "Ndot 55", "Nothing Font (5x7)"], match: /nothing|ndot|ntype/i }
     ]
 
     readonly property var fontResolved: {
@@ -176,11 +176,12 @@ QtObject {
     readonly property int   panelBorderW: panelBorderEnabled ? panelBorderSize : 0
     readonly property color panelBorderColor: hyprBorderHex !== "" ? "#cc" + hyprBorderHex : "#eea6a6a6"
     property string layoutMode:      "dwindle"
-    property bool   allFloating:     true
+    property bool   allFloating:     false
 
     property var barModules: ({
         control:    true,
         search:     true,
+        settings:   true,
         workspaces: true,
         windows:    true,
         audio:      true,

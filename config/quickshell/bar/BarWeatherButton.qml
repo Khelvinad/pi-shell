@@ -37,7 +37,7 @@ Item {
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: globalState.weatherTemp !== "" ? globalState.weatherTemp + "°" : "—"
-            font.family: globalState.fontSecondary; font.pixelSize: Math.round((weatherBtn.vert ? 10 : 12) * globalState.fontScale); font.weight: Font.Medium
+            font.family: globalState.fontSecondary; font.pixelSize: Math.round((weatherBtn.vert ? 10 : 15) * globalState.fontScale); font.weight: Font.Medium
             color: pal.colorOnSurfVar
         }
     }

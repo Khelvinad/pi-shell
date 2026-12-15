@@ -46,7 +46,7 @@ Item {
     readonly property int page: previewing ? windowPreviewPopup.groupIndex : Math.max(0, activeIdx)
     readonly property string _glyph: taskbarGlyph(modelData.key)
     readonly property string _icon: _glyph !== "" ? "" : (wins.length > 0 ? globalState.windowIconFor(wins[0].cls) : taskbarIconPath(modelData.key))
-    width: pills ? pillThick : 28; height: width
+    width: pills ? pillThick : 26; height: width
     readonly property color pillInk: isActive ? pal.primary : (wins.length > 0 ? ga(pal.primary, 0.78) : pal.muted)
 
     scale: waveOn ? Math.max(!pills && isActive ? 1.35 : 1.0, 1.0 + wave * Math.min(0.3, globalState.taskbarWaveLift / 60))

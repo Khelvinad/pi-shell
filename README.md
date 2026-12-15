@@ -1,4 +1,7 @@
-# Iridium Shell — Hyprland + Quickshell dotfiles 
+# Pi Shell — personalized Hyprland + Quickshell dotfiles
+
+This is Khelvinad's customized desktop setup, based on [IridiumShell](https://codeberg.org/sarodscommits/IridiumShell).
+Upstream attribution and the original MIT license are retained.
 
 Hyprland (Lua config) desktop with a full Quickshell shell: bar/island, control center,
 launcher, notifications, lockscreen, wallpaper picker, infinite desktop, gaming panel and
@@ -14,7 +17,7 @@ For now, translations into other languages are done entirely by AI; in the futur
 One line (clones into `~/dotfiles`, or updates it, then runs the installer):
 
 ```bash
-bash <(curl -fsSL https://codeberg.org/sarodscommits/IridiumShell/raw/branch/main/bootstrap.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/Khelvinad/pi-shell/main/bootstrap.sh)
 ```
 
 Arguments after `bootstrap.sh` are passed to `install.sh`. Running it again pulls the

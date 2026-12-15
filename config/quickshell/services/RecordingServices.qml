@@ -174,7 +174,12 @@ ClipboardServices {
         id: recStartDelay
         interval: 450; repeat: false
         onTriggered: {
-            if (globalState.recRegion) globalState.recRegionPicking = true;
+            if (globalState.recPendingGeometry !== "") {
+                recRegionLaunchDelay.geom = globalState.recPendingGeometry;
+                globalState.recPendingGeometry = "";
+                recRegionLaunchDelay.restart();
+            }
+            else if (globalState.recRegion) globalState.recRegionPicking = true;
             else recLaunch("");
         }
     }

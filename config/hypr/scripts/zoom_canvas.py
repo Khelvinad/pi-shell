@@ -38,11 +38,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hypr_ipc import (hyprctl_json, move_window_exact_lua, desktop_lock,
                       set_windows_move_animation)
 
-ZOOM_MIN = 0.25
-ZOOM_MAX = 2.5
+ZOOM_MIN = 0.75
+ZOOM_MAX = 1.5
 
 STEPS_PER_CLICK = 1  # levels per wheel click
-MIN_INTERVAL = 0.12  # min seconds between scale changes: each one makes every app
+MIN_INTERVAL = 0.3  # min seconds between scale changes: each one makes every app
                         # redraw, faster changes freeze Hyprland. Clicks in between merge.
 
 WARP_CURSOR = True  # keep the cursor at the same physical point
@@ -152,8 +152,8 @@ def _notify_qs(scale):
     if not NOTIFY_QS:
         return
     try:
-        subprocess.Popen(["qs", "ipc", "call", "zoom", "setScale", _fmt(scale)],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["qs", "-p", os.path.expanduser("~/.config/quickshell"), "ipc", "call", "zoom", "setScale", _fmt(scale)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1.0)
     except Exception:
         pass
 
@@ -170,7 +170,7 @@ def _notify_qs_begin():
     if not NOTIFY_QS:
         return
     try:
-        subprocess.run(["qs", "ipc", "call", "zoom", "begin"],
+        subprocess.run(["qs", "-p", os.path.expanduser("~/.config/quickshell"), "ipc", "call", "zoom", "begin"],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1.0)
     except Exception:
         pass

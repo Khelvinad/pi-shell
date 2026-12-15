@@ -135,9 +135,8 @@ BatteryServices {
         globalState.clipKind       = d.kind;
         if (d.kind === "text") clipHistPush(d.text);
         if (first) return;
-        var manual = globalState.clipOpenOnNext;
+        // Copying only updates the clipboard state; the panel opens via keybind only.
         globalState.clipOpenOnNext = false;
-        globalState.openClipBulge(!manual);
     }
 
     function handleClipDrop(drop) {

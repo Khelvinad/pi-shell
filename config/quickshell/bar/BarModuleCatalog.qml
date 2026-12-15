@@ -12,6 +12,7 @@ Item {
             case "search":        return cSearch;
             case "audio":         return cAudio;
             case "clock":         return cClock;
+            case "settings":      return cSettings;
             case "workspaces":    return cWorkspaces;
             case "windows":       return cWindows;
             case "gaming":        return cGaming;
@@ -32,6 +33,7 @@ Item {
     Component { id: cSearch;     BarSearchLauncher {} }
     Component { id: cAudio;      IslandAudioModule {} }
     Component { id: cClock;      IslandClockModule {} }
+    Component { id: cSettings;   BarSettingsButton {} }
     Component { id: cWorkspaces; WorkspacesModule {} }
     Component { id: cWindows;    OpenWindowsModule {} }
     Component { id: cGaming;     BarGamingButton {} }

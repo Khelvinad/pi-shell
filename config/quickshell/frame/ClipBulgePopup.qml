@@ -12,8 +12,9 @@ Item {
     property Item trigger: null
     readonly property Item anchorItem: trigger || barModuleAnchor("clipboard")
     property alias clipCollapseTimer: clipCollapseTimer
+    // Standalone panel: no bar button/module required, opened only by the keybind/IPC.
     readonly property bool isOpen: globalState.clipBulgeOpen && (globalState.clipHasContent || globalState.clipHistory.length > 0)
-    && globalState.moduleOnBars("clipboard") && !globalState.frameEffectivelyHidden
+    && !globalState.frameEffectivelyHidden
     readonly property string kind: globalState.clipKind
     readonly property real natW: 460
     readonly property real bulgeW: natW * unifiedFrame.bulgeScale
@@ -59,21 +60,23 @@ Item {
         if (!active) scheduleCollapse(1500);
     }
 
-    x: barEdges.bulgeRect.x
-    width: barEdges.bulgeRect.width
-    height: barEdges.bulgeRect.height
+    // Bottom-left floating panel, independent of the bar geometry.
+    readonly property real panelMargin: 24
+    x: panelMargin
+    width: natW
+    height: natDepth
     opacity: isOpen ? 1 : 0
     Behavior on opacity { BulgeFade { opening: clipBulgePopup.isOpen } }
     visible: opacity > 0.01
     enabled: isOpen
-    y: barEdges.bulgeRect.y
+    y: parent.height - height - panelMargin
     z: 1000
     clip: true
 
-    function reposition() {
-        if (isOpen) unifiedFrame.setBulgeUnder(clipBulgePopup, clipBulgePopup.anchorItem, natDepth * unifiedFrame.bulgeScale);
-    }
+    function reposition() {} // no bar anchor to slide under
     function scheduleCollapse(ms) {
+        // Keybind-opened panel stays until toggled again; only auto-opened ones time out.
+        if (!globalState.clipAutoOpened) { clipCollapseTimer.stop(); return; }
         if (globalState.clipPinned) { clipCollapseTimer.stop(); return; }
         clipCollapseTimer.interval = ms;
         clipCollapseTimer.restart();
@@ -98,7 +101,7 @@ Item {
         } else {
             clipCollapseTimer.stop();
             if (clipBody.clipTextArea.activeFocus) clipBody.clipTextArea.focus = false;
-            if (unifiedFrame.bulgeOwner === clipBulgePopup) unifiedFrame.setBulgeUnder(clipBulgePopup, clipBulgePopup.anchorItem, 0);
+            if (clipBulgePopup.anchorItem && unifiedFrame.bulgeOwner === clipBulgePopup) unifiedFrame.setBulgeUnder(clipBulgePopup, clipBulgePopup.anchorItem, 0);
         }
     }
 
@@ -107,14 +110,14 @@ Item {
         repeat: false
         onTriggered: {
             if (globalState.clipPinned) return;
-            if (clipPopupHover.hovered || clipBulgePopup.anchorItem.clipBtnHover.hovered || globalState.clipEditing || globalState.clipDragHover || globalState.clipDraggingOut) return;
+            if (clipPopupHover.hovered || globalState.clipEditing || globalState.clipDragHover || globalState.clipDraggingOut) return;
             globalState.clipBulgeOpen = false;
         }
     }
+    // Pinned clipboard no longer auto-opens on copy; panel is keybind-only.
     Timer {
         interval: 800; repeat: true
-        running: globalState.clipPinned && globalState.clipHasContent && !globalState.clipBulgeOpen
-        && globalState.clipSig !== globalState.clipDismissedSig
+        running: false
         onTriggered: globalState.openClipBulge(true)
     }
     Timer { id: clipWriteDebounce; interval: 350; repeat: false; onTriggered: clipBulgePopup.flushEdit() }
@@ -163,11 +166,11 @@ Item {
     Item {
         id: clipContent
         width: clipBulgePopup.natW
-        x: barEdges.bhVert ? (barEdges.bhAtLeft ? 0 : parent.width - width) : (parent.width - width) / 2
+        x: 0
         height: clipBulgePopup.natDepth
-        scale: unifiedFrame.bulgeScale
-        transformOrigin: barEdges.bulgeOrigin
-        y: barEdges.bhVert ? (parent.height - height) / 2 : (barEdges.bhAtBottom ? parent.height - height : 0)
+        scale: 1.0
+        transformOrigin: Item.TopLeft
+        y: 0
 
         Rectangle {
             id: clipCard

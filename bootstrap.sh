@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Downloads the dotfiles into ~/dotfiles (or updates them) and runs install.sh.
-#   bash <(curl -fsSL https://codeberg.org/sarodscommits/IridiumShell/raw/branch/main/bootstrap.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/Khelvinad/pi-shell/main/bootstrap.sh)
 # Extra arguments are passed to install.sh (e.g. --skip-packages, --dry-run).
 # Env: DOTFILES_DIR (default ~/dotfiles), DOTFILES_BRANCH (default main).
 set -euo pipefail
 
-REPO_SLUG="sarodscommits/IridiumShell"
-REPO_URL="https://codeberg.org/$REPO_SLUG.git"
+REPO_SLUG="Khelvinad/pi-shell"
+REPO_URL="https://github.com/$REPO_SLUG.git"
 DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
 BRANCH="${DOTFILES_BRANCH:-main}"
 
@@ -27,7 +27,7 @@ clone() {
 
 if [[ -d "$DIR/.git" ]]; then
     info "Updating $DIR"
-    # older installs were cloned from GitHub: point them at Codeberg
+    # migrate older upstream clones to this personal repository
     case "$(git -C "$DIR" remote get-url origin 2>/dev/null)" in
         *github.com*sarodscommits/IridumShell*) warn "Moving origin from GitHub to $REPO_URL"
             git -C "$DIR" remote set-url origin "$REPO_URL" ;;

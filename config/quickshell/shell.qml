@@ -112,11 +112,14 @@ IpcHandler {
 
 IpcHandler {
     target: "zoom"
+    function status(): string { return JSON.stringify({width: unifiedFrame.width, height: unifiedFrame.height, contentW: unifiedFrame.contentW, zoomK: unifiedFrame.zoomK, screenWidth: unifiedFrame.screen.width, dpr: unifiedFrame.screen.devicePixelRatio, monitorScale: unifiedFrame.zoomMonitor ? unifiedFrame.zoomMonitor.scale : 0, notifiedScale: globalState.desktopZoom}); }
+    function enabled(on: bool): void { setCanvasZoom(on); }
     function begin(): void {
         globalState.desktopZoomBusy = true
         zoomSettleTimer.restart()
     }
     function setScale(s: real): void {
+        Hyprland.refreshMonitors();
         globalState.desktopZoomBusy = true
         globalState.desktopZoom = s > 0 ? s : 1.0
         zoomSettleTimer.restart()
@@ -128,11 +131,59 @@ Timer {
     onTriggered: globalState.desktopZoomBusy = false
 }
 
+Connections {
+    target: globalState
+    function onSettingsOpenChanged() { if (globalState.settingsOpen) settingsFloatDelay.restart(); }
+}
+Timer { id: settingsFloatDelay; interval: 180; onTriggered: settingsFloatProcess.running = true }
+Process {
+    id: settingsFloatProcess
+    command: ["python3", Quickshell.env("HOME") + "/.config/hypr/scripts/float_settings.py"]
+}
+IpcHandler {
+    target: "sidepanel"
+    function toggle(): void {
+        if (globalState.mediaMenuOpen) {
+            globalState.mediaPinned = false;
+            globalState.mediaMenuOpen = false;
+        } else {
+            globalState.closeOthers("media");
+            globalState.rightPanelPage = 0;
+            globalState.mediaPinned = false;
+            globalState.mediaMenuOpen = true;
+        }
+    }
+}
+IpcHandler {
+    target: "settings"
+    function open(): void { globalState.settingsOpen = true; }
+    function close(): void { globalState.settingsOpen = false; }
+}
 IpcHandler {
     target: "frame"
     function setHeldHidden(v: bool): void {
         globalState.setFrameHeldHidden(v)
     }
+}
+
+IpcHandler {
+    target: "capture"
+    function toggle(): void {
+        if (globalState.lockScreenActive) return;
+        if (globalState.recBusy) { globalState.recStop(); return; }
+        globalState.shotStart();
+    }
+}
+IpcHandler {
+    target: "recording"
+    function start(microphone: bool): void {
+        if (globalState.recBusy || globalState.lockScreenActive) return;
+        globalState.recMic = microphone;
+        globalState.recRegion = false;
+        globalState.recStart("");
+    }
+    function stop(): void { globalState.recStop(); }
+    function pause(): void { globalState.recTogglePause(); }
 }
 
 GlobalShortcut {
@@ -160,6 +211,32 @@ IpcHandler {
     function toggle(): void { globalState.toggleControlCenter() }
     function open(page: int): void { globalState.openNotchControl(0) }
     function close(): void { globalState.notchControlOpen = false }
+}
+IpcHandler {
+    target: "appsearch"
+    function isOpen(): bool { return globalState.notchSearchOpen; }
+    function toggle(): void {
+        if (globalState.notchSearchOpen) {
+            globalState.notchSearchKeyboardOpen = false;
+            globalState.notchSearchOpen = false;
+            return;
+        }
+        globalState.closeOthers("notchSearch");
+        globalState.notchControlOpen = false;
+        globalState.notchSearchKeyboardOpen = true;
+        globalState.notchSearchOpen = true;
+    }
+}
+IpcHandler {
+    target: "clipboard"
+    function isOpen(): bool { return globalState.clipBulgeOpen; }
+    function toggle(): void {
+        if (globalState.clipBulgeOpen) {
+            globalState.clipBulgeOpen = false;
+            return;
+        }
+        globalState.openClipBulge(false)
+    }
 }
 GlobalShortcut {
     id: toggleGamingShortcut

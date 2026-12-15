@@ -26,7 +26,8 @@ WindowsState {
     }
 
     function openClipBulge(auto) {
-        if (lockScreenActive || !moduleOnBars("clipboard")) return;
+        // Standalone clipboard panel: no bar module needed; opened by keybind/IPC.
+        if (lockScreenActive) return;
         if (!clipHasContent && (auto || clipHistory.length === 0)) return;
         if (auto && clipBulgeBusy()) return;
         if (!auto) closeOthers("clip");

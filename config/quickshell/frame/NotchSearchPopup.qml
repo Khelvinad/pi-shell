@@ -54,7 +54,9 @@ Item {
         running: notchSearchPopup.isOpen
         onTriggered: {
             if (!unifiedFrame.barHovered && !notchSearchPopupHover.hovered && !notchSearchPopup.clickGuard
-                && !unifiedFrame.searchCatcherHovered)
+                && !unifiedFrame.searchCatcherHovered
+                && !globalState.notchSearchKeyboardOpen
+                && !topBarContent.searchBtn.topSearchInputHome.topSearchInput.activeFocus)
             globalState.notchSearchOpen = false;
         }
     }

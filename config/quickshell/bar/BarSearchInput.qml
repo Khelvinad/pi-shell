@@ -17,7 +17,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: globalState.searchMode === "files" ? tr("search_files") : tr("search_apps")
-        font.family: globalState.fontSecondary; font.pixelSize: Math.round(12 * globalState.fontScale)
+        font.family: globalState.fontSecondary; font.pixelSize: Math.round(16 * globalState.fontScale)
         color: pal.muted
         MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: { globalState.notchSearchOpen = false; Qt.callLater(searchBtn.focusField); } }
     }
@@ -31,7 +31,7 @@ Item {
             }
         }
         verticalAlignment: TextInput.AlignVCenter
-        font.family: globalState.fontSecondary; font.pixelSize: Math.round(12 * globalState.fontScale); font.weight: Font.Medium
+        font.family: globalState.fontSecondary; font.pixelSize: Math.round(16 * globalState.fontScale); font.weight: Font.Medium
         color: pal.colorOnSurface
         selectionColor: pal.toggleOn
         clip: true
@@ -104,7 +104,7 @@ Item {
             ? (globalState.searchMode === "files" ? tr("search_files")
             : tr("search_apps"))
             : ""
-            font.family: globalState.fontSecondary; font.pixelSize: Math.round(12 * globalState.fontScale)
+            font.family: globalState.fontSecondary; font.pixelSize: Math.round(16 * globalState.fontScale)
             color: pal.muted
         }
     }
