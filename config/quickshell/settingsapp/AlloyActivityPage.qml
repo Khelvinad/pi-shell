@@ -1,12 +1,31 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import Quickshell
+import Quickshell.Io
 import "../ui"
 
 Item {
     id: activity
     anchors.fill: parent
     property string message: ""
+    property string layoutResult: ""
+    Process {
+        id: layoutProcess
+        running: false
+        stdout: SplitParser { onRead: (line) => activity.layoutResult = line }
+        onExited: (code, status) => {
+            if (code !== 0 && !activity.layoutResult) activity.layoutResult = "Layout operation failed."
+        }
+    }
+    function layoutAction(action, crossWorkspace) {
+        if (layoutProcess.running) return;
+        layoutResult = "";
+        var args = ["python3", Quickshell.env("HOME") + "/.config/hypr/scripts/alloy_session.py", action];
+        if (crossWorkspace) args.push("--move-workspaces");
+        layoutProcess.command = args;
+        layoutProcess.running = true;
+    }
     function saveActivity() {
         var name = nameField.text.trim().slice(0, 48);
         if (!name || !globalState.currentWallpaper) { message = "Enter a name and select a wallpaper first."; return; }
@@ -72,6 +91,19 @@ Item {
                 } }
             }
             EText { text: globalState.alloyEffectiveDnd ? "Notifications are quiet" : "Notifications are enabled" }
+        }
+        ESection {
+            title: "Window layout"
+            subtitle: "Save and restore already running, uniquely matched windows. Does not reopen apps or documents. The local snapshot contains window titles; clear it when no longer needed."
+            ESwitch { id: moveWorkspaces; checked: false; onToggled: checked = !checked }
+            EText { text: "Allow restore across numbered workspaces" }
+            Flow {
+                Layout.fillWidth: true; spacing: 8
+                EButton { text: "Save layout"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("save", false) }
+                EButton { text: "Restore layout"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("restore", moveWorkspaces.checked) }
+                EButton { text: "Clear snapshot"; enabled: !layoutProcess.running; onClicked: activity.layoutAction("clear", false) }
+            }
+            EText { text: activity.layoutResult; visible: text !== ""; Layout.fillWidth: true; wrapMode: Text.WordWrap }
         }
         ESection {
             title: "Quick notes"

@@ -36,8 +36,12 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Rust cdylib implements the bounded read-only query protocol, enabled only with an explicit PI_CORE_LIB path. The Python input/magnet/zoom daemon is still required. No claim of measured memory savings.
 - Added Python and Rust unit tests (not run on the GitHub branch in this environment).
 
+## Window layouts
+- Explicit save/restore/clear for already-running, uniquely matched windows; optional workspace moves, private state file, no app relaunch or ambiguous matches.
+- Added mockable matching tests. No replacement of the existing special-workspace scratchpad or overview.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, full activity restoration, general automation rules, advanced snapping, theme export/import, detailed privacy/network inspection, session restoration, scratchpads, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, full activity restoration, general automation rules, advanced snapping, theme export/import, detailed privacy/network inspection, full app/session restoration, named scratchpads, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.

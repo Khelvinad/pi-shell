@@ -21,8 +21,7 @@ pub fn query(path: &Path, command: &str, out: &mut [u8]) -> io::Result<usize> {
     let mut stream = UnixStream::connect(path)?;
     stream.set_read_timeout(Some(Duration::from_millis(100)))?;
     stream.set_write_timeout(Some(Duration::from_millis(100)))?;
-    stream.write_all(b"j/")?;
-    stream.write_all(command.as_bytes())?;
+    stream.write_all(format!("j/{command}").as_bytes())?;
     let cap = out.len().min(MAX_RESPONSE);
     let mut total = 0;
     loop {
