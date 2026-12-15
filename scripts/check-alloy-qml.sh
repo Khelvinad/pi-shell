@@ -12,13 +12,21 @@ if [[ -z "$formatter" ]]; then
     exit 1
 fi
 git cat-file -e "$base^{commit}"
+# The greeter ships from a separate, assembled configuration directory.
+greeter_build="$(mktemp -d)"
+trap 'rm -rf -- "$greeter_build"' EXIT
+bash config/quickshell/greeter/build.sh "$greeter_build"
 count=0
 failed=0
 while IFS= read -r -d '' path; do
     [[ "$path" == *.qml ]] || continue
     count=$((count+1))
-    if ! python3 scripts/check-qml-imports.py "$path"; then failed=1; fi
-    if ! "$formatter" "$path" >/dev/null; then
+    check_path="$path"
+    if [[ "$path" == config/quickshell/greeter/*.qml ]]; then
+        check_path="$greeter_build/${path##*/}"
+    fi
+    if ! python3 scripts/check-qml-imports.py "$check_path"; then failed=1; fi
+    if ! "$formatter" "$check_path" >/dev/null; then
         echo "QML parsing failed: $path" >&2
         failed=1
     fi

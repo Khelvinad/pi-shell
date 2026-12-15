@@ -62,7 +62,7 @@ def launch_plan(saved, clients, catalog):
             break
     return selected
 
-def reopen(saved, clients, catalog=None):
+def reopen(saved, clients, catalog=None, successful=None):
     paths = launch_plan(saved, clients, desktop_catalog(roots()) if catalog is None else catalog)
     launched = 0
     failed = 0
@@ -73,6 +73,8 @@ def reopen(saved, clients, catalog=None):
                                     capture_output=True, timeout=5)
             if result.returncode == 0:
                 launched += 1
+                if successful is not None:
+                    successful.add(path)
             else:
                 failed += 1
         except (OSError, subprocess.SubprocessError):

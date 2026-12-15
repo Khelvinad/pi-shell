@@ -146,3 +146,5 @@ Notification archive data is stored under XDG_STATE_HOME (or ~/.local/state) in 
 
 ## QML parser correction
 The first parser run caught an inline comment that swallowed a closing brace in SettingsHomePage.qml. The static artwork bindings were corrected, and the check remains mandatory rather than suppressing the error.
+
+The import validator assembles the standalone greeter using its existing build.sh before checking its generated relative imports. Session restoration tracks successful launch requests and prevents multiple placements of the same window address.

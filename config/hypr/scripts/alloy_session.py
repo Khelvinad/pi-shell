@@ -66,6 +66,7 @@ def plan(saved, clients, move_workspaces=False, reopened=None):
     app_counts = Counter(r["app"].casefold() for r in saved if valid_saved(r))
     reopened = reopened or {}
     result = []
+    used = set()
     for r in saved[:MAX]:
         if not valid_saved(r):
             continue
@@ -81,12 +82,13 @@ def plan(saved, clients, move_workspaces=False, reopened=None):
         if len(matches) != 1:
             continue
         now, address = matches[0]
-        if now["floating"] != r["floating"]:
+        if address in used or now["floating"] != r["floating"]:
             continue
         if now["workspace"] != r["workspace"]:
             if not move_workspaces:
                 continue
             result.append(f'hl.dsp.window.move({{ window = "address:{address}", workspace = {r["workspace"]}, follow = false }})')
+        used.add(address)
         if r["floating"]:
             result.append(resize_window_exact_lua(*r["size"], address))
             result.append(move_window_exact_lua(*r["at"], address))
@@ -121,7 +123,10 @@ def restore_session(saved, before, timeout=12):
                 app = r["app"].casefold()
                 if app in aliases:
                     requested[app] = aliases
-    launched, failed = reopen(saved, before, catalog=catalog)
+    successful = set()
+    launched, failed = reopen(saved, before, catalog=catalog, successful=successful)
+    requested = {app:aliases for app, aliases in requested.items()
+                 if any(path in successful and app in keys for path, keys in catalog)}
     if launched:
         deadline = time.monotonic() + timeout
         # Wait only during this explicitly requested restore. Do not keep a
