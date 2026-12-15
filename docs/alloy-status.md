@@ -70,6 +70,11 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Temporary quiet-notification and economy desktop-wave policies combine with existing preferences without changing the manual DND state or disabling the visualizer.
 - Rules are evaluated from existing QML state, with no new daemon or polling. No arbitrary command execution, app launching, or automatic game-process detection.
 
+## Idle scheduling and retention
+- Canvas pan loop sleeps on a keyboard-state event when neither dragging nor gliding; active cadence and inertia algorithm unchanged.
+- Optional clipboard retention (1 hour, 24 hours, 7 days or disabled) prunes only unpinned text history. Single-shot next-expiry scheduling, no periodic polling. Existing system clipboard remains untouched.
+- On-demand NetworkManager active-connection list in Privacy settings, including managed VPN/WireGuard profiles where available. No claim of comprehensive VPN detection.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, full activity restoration, additional automation triggers/actions, snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

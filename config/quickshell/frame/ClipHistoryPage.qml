@@ -142,7 +142,7 @@ WxPage {
 
     Column {
         visible: hp.items.length === 0
-        y: hp.barH + 10 + (hp.height - hp.barH - 10 - height) / 2
+        y: hp.barH + hp.filterH + 10 + Math.max(0, (hp.height - hp.barH - hp.filterH - 10 - height) / 2)
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 6
         opacity: hp.st(1)

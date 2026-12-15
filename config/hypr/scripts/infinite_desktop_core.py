@@ -97,6 +97,7 @@ def notify_parallax(dx, dy):
 _plx_x = 0.0
 _plx_y = 0.0
 _parallax_wake = threading.Event()
+_pan_wake = threading.Event()
 
 def parallax_sender():
     global _plx_x, _plx_y
@@ -346,6 +347,7 @@ def kbd_reader_device(path):
 
             combo = super_pressed and alt_pressed
             if combo != frame_held_hidden:
+                _pan_wake.set()
                 frame_held_hidden = combo
                 notify_state = combo
 
@@ -498,6 +500,15 @@ def stop_glide():
     glide_vy = 0.0
 
 while True:
+    # Idle canvas has no animation to advance. Synchronize the event reset
+    # with keyboard state so a new pan gesture cannot be lost.
+    if not was_dragging and not glide_active:
+        with lock:
+            idle = not (super_pressed and alt_pressed)
+            if idle:
+                _pan_wake.clear()
+        if idle:
+            _pan_wake.wait()
     time.sleep(0.016)
     now = time.monotonic()
     dt = min(max(now - last_t, 0.001), 0.05)

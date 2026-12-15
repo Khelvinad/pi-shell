@@ -8,6 +8,13 @@ Item {
     id: privacyPage
     anchors.fill: parent
     property string networkResult: ""
+    property string vpnResult: ""
+    Process {
+        id: vpnQuery
+        running: false
+        command: ["bash", "-c", "command -v nmcli >/dev/null || { echo 'NetworkManager CLI unavailable'; exit 1; }; timeout 3s nmcli -t -f NAME,TYPE connection show --active 2>&1 | head -n 80"]
+        stdout: StdioCollector { onStreamFinished: privacyPage.vpnResult = text.trim().slice(0, 10000) || "No active NetworkManager connections returned." }
+    }
     Process {
         id: networkQuery
         running: false
@@ -47,6 +54,29 @@ Item {
                 font.family: globalState.fontSecondary
                 color: pal.alloyText
             }
+        }
+        ESection {
+            title: "Active network connections"
+            subtitle: "NetworkManager-managed connections, including VPNs and WireGuard profiles when present. This is not a leak test or proof that all traffic uses a VPN."
+            EButton { text: "Refresh connections"; enabled: !vpnQuery.running; onClicked: { privacyPage.vpnResult = ""; vpnQuery.running = true; } }
+            TextArea {
+                Layout.fillWidth: true; Layout.preferredHeight: 100
+                visible: privacyPage.vpnResult !== ""
+                readOnly: true; textFormat: TextEdit.PlainText
+                text: privacyPage.vpnResult; wrapMode: TextEdit.Wrap
+                font.family: globalState.fontSecondary; color: pal.alloyText
+            }
+        }
+        ESection {
+            title: "Clipboard retention"
+            subtitle: "Optional expiration of unpinned text history. Pinned items remain until removed or evicted by the history limit. Does not clear the current system clipboard."
+            ComboBox {
+                Layout.fillWidth: true
+                model: ["Never expire", "After 1 hour", "After 24 hours", "After 7 days"]
+                currentIndex: [0, 1, 24, 168].indexOf(globalState.alloyClipboardExpiryHours)
+                onActivated: (i) => { globalState.alloyClipboardExpiryHours = [0, 1, 24, 168][i]; savePrefs(); }
+            }
+            EButton { text: "Clear saved clipboard history"; onClicked: clipHistClear() }
         }
         ESection {
             title: "Notification archive"

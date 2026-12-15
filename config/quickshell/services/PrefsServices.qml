@@ -27,6 +27,7 @@ DesktopSettingsServices {
                     var pd = JSON.parse(raw);
                     applyPrefsData(pd);
                     globalState.alloyArchiveEnabled = pd.alloyArchiveEnabled === true;
+                    globalState.alloyClipboardExpiryHours = [0, 1, 24, 168].indexOf(pd.alloyClipboardExpiryHours) >= 0 ? pd.alloyClipboardExpiryHours : 0;
                     if (typeof pd.alloyGlassEnabled === "boolean") globalState.alloyGlassEnabled = pd.alloyGlassEnabled;
                     if (typeof pd.alloyGlassOpacity === "number" && isFinite(pd.alloyGlassOpacity)) globalState.alloyGlassOpacity = Math.max(0.55, Math.min(1, pd.alloyGlassOpacity));
                     if (typeof pd.alloyOutlineStrength === "number" && isFinite(pd.alloyOutlineStrength)) globalState.alloyOutlineStrength = Math.max(0.15, Math.min(1, pd.alloyOutlineStrength));
@@ -208,6 +209,7 @@ DesktopSettingsServices {
     function savePrefs() {
         var obj = collectPrefs();
         obj.alloyArchiveEnabled = globalState.alloyArchiveEnabled;
+        obj.alloyClipboardExpiryHours = globalState.alloyClipboardExpiryHours;
         obj.alloyGlassEnabled = globalState.alloyGlassEnabled;
         obj.alloyGlassOpacity = globalState.alloyGlassOpacity;
         obj.alloyOutlineStrength = globalState.alloyOutlineStrength;

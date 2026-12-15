@@ -167,7 +167,42 @@ BatteryServices {
     // ── text history (images / files are never stored) ──
     readonly property int clipHistMaxChars: 20000
     // Pinned entries consume the same bounded history budget as ordinary entries.
+    function alloyPruneClipboard(items, now) {
+        var hours = globalState.alloyClipboardExpiryHours;
+        if (hours <= 0) return items;
+        var cutoff = now - hours * 3600000;
+        return items.filter(function(e) { return e.pinned === true || (typeof e.ts === "number" && isFinite(e.ts) && e.ts >= cutoff); });
+    }
+    function alloyExpireClipboard() {
+        var old = globalState.clipHistory;
+        var next = alloyPruneClipboard(old, Date.now());
+        if (next.length !== old.length) {
+            globalState.clipHistory = next;
+            clipHistSave.restart();
+        }
+        alloyClipExpiryTimer.stop();
+        if (!globalState.prefsLoaded || globalState.alloyClipboardExpiryHours <= 0) return;
+        var nextAt = Infinity;
+        next.forEach(function(e) {
+            if (!e.pinned && typeof e.ts === "number") nextAt = Math.min(nextAt, e.ts + globalState.alloyClipboardExpiryHours * 3600000);
+        });
+        if (isFinite(nextAt)) {
+            alloyClipExpiryTimer.interval = Math.max(1, Math.min(2147483647, nextAt - Date.now() + 1));
+            alloyClipExpiryTimer.start();
+        }
+    }
+    Timer {
+        id: alloyClipExpiryTimer
+        repeat: false
+        onTriggered: alloyExpireClipboard()
+    }
+    Connections {
+        target: globalState
+        function onAlloyClipboardExpiryHoursChanged() { alloyExpireClipboard(); }
+        function onClipHistoryChanged() { Qt.callLater(alloyExpireClipboard); }
+    }
     function clipHistOrder(items, n) {
+        items = alloyPruneClipboard(items, Date.now());
         return items.filter(function(e) { return e.pinned === true; }).concat(items.filter(function(e) { return e.pinned !== true; })).slice(0, n);
     }
     function clipHistTogglePin(t) {
@@ -232,6 +267,7 @@ BatteryServices {
                 globalState.clipHistory = clipHistOrder(cur.concat(items.filter(function (e) { return !seen[e.t]; })), globalState.clipHistoryLimit);
             } catch (e) {}
             clipHistFile.loadedOnce = true;
+            alloyExpireClipboard();
             clipHistSave.restart();
         }
     }
