@@ -94,23 +94,23 @@ Item {
         if (next.length >= 20) { message = "Remove a profile before adding another."; return; }
         next.push({name: name, wallpaper: globalState.currentWallpaper, quiet: globalState.dndEnabled,
             rules: {recording: globalState.alloyQuietRecording, gaming: globalState.alloyQuietGaming,
-                    lowBattery: globalState.alloyQuietLowBattery, onBattery: globalState.alloyQuietOnBattery}});
+                    lowBattery: globalState.alloyQuietLowBattery, onBattery: globalState.alloyQuietOnBattery},
+            customRules: AlloyRules.sanitize(globalState.alloyRules),
+            rulesPaused: globalState.alloyRulesPaused, widgets: alloyCaptureActivityWidgets()});
         globalState.alloyActivities = next; savePrefs(); nameField.clear(); message = "Activity saved.";
     }
     function activate(a) {
         var exists = (globalState.wallpaperList || []).some(function(w) { return w.path === a.wallpaper; });
         if (!exists && a.wallpaper !== globalState.currentWallpaper) { message = "The saved wallpaper is unavailable."; return; }
-        globalState.alloyApplyActivityRules(a);
-        savePrefs();
-        if (a.wallpaper !== globalState.currentWallpaper) applyWallpaperSmooth(a.wallpaper);
-        message = "Activity selected.";
+        message = "Activity selected; applying wallpaper and saved widget preferences.";
+        alloyActivateActivity(a);
     }
     EPage {
         anchors.fill: parent
         anchors.leftMargin: 24; anchors.rightMargin: 12
         ESection {
             title: "Activity profiles"
-            subtitle: "Save the current wallpaper, quiet preference and automation rules. Existing wallpaper settings restore through the original profile service."
+            subtitle: "Save wallpaper, desktop widget positions and visibility, quiet preferences and custom automation rules. Fonts and bar layouts are not included in the activity-specific snapshot."
             RowLayout {
                 Layout.fillWidth: true
                 TextField { id: nameField; Layout.fillWidth: true; placeholderText: "Activity name"; maximumLength: 48; onAccepted: activity.saveActivity() }

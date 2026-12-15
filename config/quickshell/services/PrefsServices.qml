@@ -47,6 +47,16 @@ DesktopSettingsServices {
                             recording: a.rules.recording === true, gaming: a.rules.gaming === true,
                             lowBattery: a.rules.lowBattery === true, onBattery: a.rules.onBattery === true
                         };
+                        if (Array.isArray(a.customRules)) result.customRules = AlloyRules.sanitize(a.customRules);
+                        if (typeof a.rulesPaused === "boolean") result.rulesPaused = a.rulesPaused;
+                        if (a.widgets && typeof a.widgets === "object" && !Array.isArray(a.widgets)) {
+                            result.widgets = {};
+                            var allowed = alloyCaptureActivityWidgets();
+                            Object.keys(allowed).forEach(function(k) {
+                                var v = a.widgets[k];
+                                if (typeof v === typeof allowed[k] && (typeof v === "boolean" || isFinite(v))) result.widgets[k] = v;
+                            });
+                        }
                         return result;
                     });
                     if (Array.isArray(pd.ncCcRows)) {
@@ -82,6 +92,10 @@ DesktopSettingsServices {
             else if (m[1] === "Scale") globalState[key] = Math.round(v * k * 1000) / 1000;
             else globalState[key] = Math.round(v * k);
         });
+    }
+
+    function applyAlloyWidgetPrefs(data) {
+        _applyPrefRules(data, PrefsRules.desktop);
     }
 
     function applyPrefsData(data) {

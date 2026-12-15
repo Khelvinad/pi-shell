@@ -1,11 +1,71 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../desktop/WidgetTypes.js" as WT
+import "../state/AlloyRules.js" as AlloyRules
 
 // Per-wallpaper profiles: snapshots, switching and editing
 PrefsServices {
     property alias profileLoader: profileLoader
     property alias profileStore: profileStore
+    property var alloyPendingActivity: null
+    function alloyCaptureActivityWidgets() {
+        var result = {};
+        WT.types.forEach(function(t) {
+            ["X", "Y", "W", "H", "Scale", "Enabled"].forEach(function(field) {
+                var k = WT.prop(t, field);
+                if (k && (typeof globalState[k] === "boolean" ||
+                    (typeof globalState[k] === "number" && isFinite(globalState[k])))) result[k] = globalState[k];
+            });
+        });
+        return result;
+    }
+    function alloyRestoreActivity(a) {
+        globalState.alloyApplyActivityRules(a);
+        if (a.customRules !== undefined) globalState.alloyRules = AlloyRules.sanitize(a.customRules);
+        if (typeof a.rulesPaused === "boolean") globalState.alloyRulesPaused = a.rulesPaused;
+        if (a.widgets) {
+            // Reuse preference validation, but only for the widget whitelist.
+            var clean = {};
+            var allowed = alloyCaptureActivityWidgets();
+            Object.keys(allowed).forEach(function(k) {
+                if (Object.prototype.hasOwnProperty.call(a.widgets, k)) clean[k] = a.widgets[k];
+            });
+            // _applyPrefRules is intentionally narrower than applyPrefsData, which
+            // also changes the shell mode and other protected preferences.
+            applyAlloyWidgetPrefs(clean);
+        }
+        savePrefs();
+    }
+    function alloyActivateActivity(a) {
+        alloyPendingActivity = null;
+        alloyActivityTimeout.stop();
+        if (a.wallpaper === globalState.currentWallpaper) {
+            alloyRestoreActivity(a);
+            return;
+        }
+        alloyPendingActivity = a;
+        alloyActivityTimeout.restart();
+        applyWallpaperSmooth(a.wallpaper);
+    }
+    Timer {
+        id: alloyActivityTimeout
+        interval: 15000
+        onTriggered: alloyPendingActivity = null
+    }
+    Connections {
+        target: globalState
+        function onCurrentWallpaperChanged() {
+            var a = alloyPendingActivity;
+            if (!a) return;
+            if (globalState.currentWallpaper !== a.wallpaper) {
+                alloyPendingActivity = null; alloyActivityTimeout.stop(); return;
+            }
+            alloyPendingActivity = null;
+            alloyActivityTimeout.stop();
+            alloyRestoreActivity(a);
+        }
+    }
 
     QtObject {
         id: profileStore
