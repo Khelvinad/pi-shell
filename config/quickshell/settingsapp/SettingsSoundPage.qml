@@ -13,6 +13,8 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: 24; anchors.rightMargin: 12; anchors.bottomMargin: 16
 
+        AlloyAudioMixer {}
+
         ESection {
             title: tr("ui_sounds")
             subtitle: tr("ui_sounds_d")

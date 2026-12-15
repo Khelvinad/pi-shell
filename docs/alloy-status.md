@@ -94,6 +94,10 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Shared settings sections, file explorer content frame, music player window frame, secondary slider cards and screenshot completion toasts use Alloy geometry and wallpaper-derived outlines. Secondary sliders use the industrial meter.
 - CI now parses changed QML files with Qt tooling in a separate job. This checks syntax, not Quickshell imports, dynamic bindings or compositor behavior.
 
+## Application audio mixer
+- On-demand per-application playback volume and mute controls in Sound settings. Uses the existing PulseAudio compatibility layer via pactl; no persistent process or polling.
+- Validates stream identity again before changing it. Volume changes are explicit and capped at 100%; existing output boost controls remain unchanged.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, additional automation triggers/actions, live drag-triggered snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
