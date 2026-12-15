@@ -12,6 +12,10 @@ Potential issue: If your monitor turns off momentarily and displays an odd color
 ## Clarifications: 
 For now, translations into other languages are done entirely by AI; in the future, I plan to replace them with manual translations.
 
+## Alloy development branch
+
+This checkout is experimental. **Do not install it over a working desktop.** See [Alloy status](docs/alloy-status.md) and [consolidated acceptance](docs/alloy-acceptance.md) for limitations and isolated testing. The bootstrap command below installs main, not this development branch.
+
 ## Install (Arch/Arch-based)
 
 One line (clones into `~/dotfiles`, or updates it, then runs the installer):

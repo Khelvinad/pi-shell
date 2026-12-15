@@ -115,6 +115,8 @@ python3 benchmarks/sample.py --seconds 30 > alloy-sample.csv
 ```
 Use matched workloads and record PSS + SwapPss alongside RSS; missing values indicate inaccessible memory data or a new PID.
 
+See [the consolidated acceptance sequence](alloy-acceptance.md) for one full test pass and the benchmark comparison tool.
+
 ## Acceptance before merging
 Verify the original launcher and bar arrangement, exact workspace overview, fonts, settings compatibility, controls and notifications (including DND, grouping, clear and reload), widget drag/resize, color modes and contrast. Compare CPU and memory on matching desktop workloads and test lock/authentication separately. The source edits have not been run in Hyprland here.
 
