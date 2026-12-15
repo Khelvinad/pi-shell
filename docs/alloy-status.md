@@ -77,3 +77,6 @@ Verify the original launcher and bar arrangement, exact workspace overview, font
 
 ## State protection
 Notification archive data is stored under XDG_STATE_HOME (or ~/.local/state) in a private atomic file, not in the repository. New preferences writes use private temporary files. These are local plaintext files, not encrypted storage.
+
+## Automated checks
+`bash scripts/check-alloy.sh` runs Python unit tests and AST parsing, Rust unit tests, preview shell syntax validation, and a protected-file diff against the original main commit. GitHub Actions runs the same checks on the Alloy branch. These checks do not exercise Quickshell or Hyprland; the full desktop must still be verified in isolation. CI results must be inspected before declaring the branch tested.

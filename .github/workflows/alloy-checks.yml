@@ -1,0 +1,20 @@
+name: Alloy source checks
+on:
+  push:
+    branches: [feat/alloy-overhaul]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Backend and protected source checks
+        run: bash scripts/check-alloy.sh
