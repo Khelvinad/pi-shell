@@ -106,6 +106,9 @@ PrefsServices {
         delete o.alloyWidgetOutlines;
         delete o.alloyNote;
         delete o.alloyQuietRecording;
+        delete o.alloyQuietGaming;
+        delete o.alloyQuietLowBattery;
+        delete o.alloyQuietOnBattery;
         delete o.alloyActivities;
         delete o.pinnedApps;
         delete o.notificationSoundPath;

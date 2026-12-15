@@ -20,6 +20,12 @@ Item {
     }
     property string query: ""
     property bool archiveView: false
+    Connections {
+        target: globalState
+        function onAlloyArchiveEnabledChanged() {
+            if (!globalState.alloyArchiveEnabled) notifPage.archiveView = false;
+        }
+    }
     readonly property var archiveRows: globalState.alloyArchive.filter(function(e) {
         var q = query.trim().toLowerCase();
         return !q || (e.app + " " + e.summary).toLowerCase().indexOf(q) >= 0;
@@ -31,6 +37,7 @@ Item {
             return [n.appName, n.summary, n.body].some(function(v) { return String(v || "").toLowerCase().indexOf(q) >= 0; });
         });
     }
+    readonly property int snoozedCount: Object.keys(notificationsBackend.snoozedUntil).length
     property bool groupByApp: false
     property var _groups: groupByApp ? globalState.groupNotifications(_filtered) : _filtered.map(function(n, i) {
         return {key: "entry:" + String(n.id !== undefined ? n.id : i), appName: n.appName || n.desktopEntry || "", items: [n]};
@@ -104,6 +111,12 @@ Item {
                 }
             }
 
+            EButton {
+                Layout.fillWidth: true
+                visible: !notifPage.archiveView && notifPage.snoozedCount > 0
+                text: "Show " + notifPage.snoozedCount + " snoozed"
+                onClicked: notificationsBackend.snoozedUntil = ({})
+            }
             TextField {
                 Layout.fillWidth: true
                 visible: notifPage.archiveView || notifPage._notifs.length > 0

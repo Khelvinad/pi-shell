@@ -12,9 +12,26 @@ PanelsState {
     property var alloyActivities: []
     property string alloyNote: ""
     property bool alloyQuietRecording: false
+    property bool alloyQuietGaming: false
+    property bool alloyQuietLowBattery: false
+    property bool alloyQuietOnBattery: false
+    readonly property bool alloyLowBattery: hasBattery && battPrimed && !batteryPlugged && batteryPercent <= battLowThreshold
+    readonly property bool alloyRuleQuiet: (alloyQuietRecording && recActive)
+        || (alloyQuietGaming && gamingOpen)
+        || (alloyQuietLowBattery && alloyLowBattery)
+        || (alloyQuietOnBattery && hasBattery && battPrimed && !batteryPlugged)
+    function alloyApplyActivityRules(a) {
+        dndEnabled = a.quiet === true;
+        if (a.rules) {
+            alloyQuietRecording = a.rules.recording === true;
+            alloyQuietGaming = a.rules.gaming === true;
+            alloyQuietLowBattery = a.rules.lowBattery === true;
+            alloyQuietOnBattery = a.rules.onBattery === true;
+        }
+    }
     property double alloyFocusUntil: 0
     property bool alloyFocusActive: alloyFocusUntil > 0
-    readonly property bool alloyEffectiveDnd: dndEnabled || alloyFocusActive || (alloyQuietRecording && recActive)
+    readonly property bool alloyEffectiveDnd: dndEnabled || alloyFocusActive || alloyRuleQuiet
     readonly property bool alloyPrivacyVisible: settingsOpen && settingsSection === "privacy"
     function alloyStartFocus(minutes) {
         alloyFocusUntil = Date.now() + Math.max(1, Math.min(120, minutes)) * 60000;

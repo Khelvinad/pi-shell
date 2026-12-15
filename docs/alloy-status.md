@@ -49,8 +49,14 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Opt-in local archive of 100 app names and summaries, with filtering and explicit deletion. No body retention; off by default.
 - Individual or grouped timeline snooze for ten minutes (hides the tracked entry in the main timeline only, not other surfaces or app-side state).
 
+## Activity, snapping and layout extensions
+- Activity profiles now include recording, gaming-panel, low-battery and on-battery quiet rules; rule evaluation is driven by existing state bindings, with no new polling. Gaming-panel visibility is not game-process detection.
+- Three magnet presets apply through the existing magnet configuration, preserving enable flags and keybindings. Snap-zone overlays are not implemented.
+- Named layout files extend the default layout snapshot. Restore still matches already-running windows; it does not launch applications.
+- Timeline can reveal all snoozed notifications early; disabling the archive exits its view.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, full activity restoration, general automation rules, advanced snapping, detailed privacy/network inspection, full app/session restoration, named scratchpads, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, full activity restoration, general automation rule builder, snapping overlays, detailed privacy/network inspection, full app/session restoration, named scratchpads, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.

@@ -23,6 +23,20 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(len(s.plan(saved, [client()], True)), 3)
     def test_bad_address(self):
         self.assertEqual(s.plan(s.make_snapshot([client()]), [client(address='0xabc"; bad')]), [])
+    def test_invalid_layout_names(self):
+        for name in ("../escape", "/tmp/escape", "a/b", "a" * 49, ".hidden"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                s.location(name)
+
+    def test_named_layout_isolated(self):
+        import os
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"XDG_STATE_HOME": tmp}):
+            self.assertEqual(s.location().name, "layout.json")
+            self.assertEqual(s.location("development"), Path(tmp) / "pi-shell/layouts/development.json")
+            self.assertNotEqual(s.location("development"), s.location("gaming"))
+
     def test_bad_record(self):
         saved = s.make_snapshot([client()])
         saved[0]["size"] = [-1, 5]

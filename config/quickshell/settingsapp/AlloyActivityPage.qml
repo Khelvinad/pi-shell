@@ -23,6 +23,12 @@ Item {
         layoutResult = "";
         var args = ["python3", Quickshell.env("HOME") + "/.config/hypr/scripts/alloy_session.py", action];
         if (crossWorkspace) args.push("--move-workspaces");
+        var name = layoutName.text.trim();
+        if (name && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(name)) {
+            layoutResult = "Use 1–48 letters, numbers, hyphens or underscores.";
+            return;
+        }
+        if (name) args.push("--name", name);
         layoutProcess.command = args;
         layoutProcess.running = true;
     }
@@ -31,13 +37,16 @@ Item {
         if (!name || !globalState.currentWallpaper) { message = "Enter a name and select a wallpaper first."; return; }
         var next = globalState.alloyActivities.filter(function(a) { return a.name !== name; });
         if (next.length >= 20) { message = "Remove a profile before adding another."; return; }
-        next.push({name: name, wallpaper: globalState.currentWallpaper, quiet: globalState.dndEnabled});
+        next.push({name: name, wallpaper: globalState.currentWallpaper, quiet: globalState.dndEnabled,
+            rules: {recording: globalState.alloyQuietRecording, gaming: globalState.alloyQuietGaming,
+                    lowBattery: globalState.alloyQuietLowBattery, onBattery: globalState.alloyQuietOnBattery}});
         globalState.alloyActivities = next; savePrefs(); nameField.clear(); message = "Activity saved.";
     }
     function activate(a) {
         var exists = (globalState.wallpaperList || []).some(function(w) { return w.path === a.wallpaper; });
         if (!exists && a.wallpaper !== globalState.currentWallpaper) { message = "The saved wallpaper is unavailable."; return; }
-        globalState.dndEnabled = a.quiet;
+        globalState.alloyApplyActivityRules(a);
+        savePrefs();
         if (a.wallpaper !== globalState.currentWallpaper) applyWallpaperSmooth(a.wallpaper);
         message = "Activity selected.";
     }
@@ -46,7 +55,7 @@ Item {
         anchors.leftMargin: 24; anchors.rightMargin: 12
         ESection {
             title: "Activity profiles"
-            subtitle: "Save the current wallpaper profile and notification preference. Existing wallpaper settings restore through the original profile service."
+            subtitle: "Save the current wallpaper, quiet preference and automation rules. Existing wallpaper settings restore through the original profile service."
             RowLayout {
                 Layout.fillWidth: true
                 TextField { id: nameField; Layout.fillWidth: true; placeholderText: "Activity name"; maximumLength: 48; onAccepted: activity.saveActivity() }
@@ -90,12 +99,31 @@ Item {
                     globalState.alloyQuietRecording = !globalState.alloyQuietRecording; savePrefs();
                 } }
             }
+            ESettingRow {
+                label: "Quiet while gaming panel is open"
+                ESwitch { checked: globalState.alloyQuietGaming; onToggled: (v) => { globalState.alloyQuietGaming = v; savePrefs(); } }
+            }
+            ESettingRow {
+                label: "Quiet when battery is low"
+                ESwitch { checked: globalState.alloyQuietLowBattery; onToggled: (v) => { globalState.alloyQuietLowBattery = v; savePrefs(); } }
+            }
+            ESettingRow {
+                label: "Quiet on battery power"
+                ESwitch { checked: globalState.alloyQuietOnBattery; onToggled: (v) => { globalState.alloyQuietOnBattery = v; savePrefs(); } }
+            }
             EText { text: globalState.alloyEffectiveDnd ? "Notifications are quiet" : "Notifications are enabled" }
+            EText { text: "Rules use existing shell state; no additional daemon or polling."; Layout.fillWidth: true; wrapMode: Text.WordWrap }
         }
         ESection {
             title: "Window layout"
-            subtitle: "Save and restore already running, uniquely matched windows. Does not reopen apps or documents. The local snapshot contains window titles; clear it when no longer needed."
-            ESwitch { id: moveWorkspaces; checked: false; onToggled: checked = !checked }
+            subtitle: "Save named layouts of already-running, uniquely matched windows. Does not reopen apps or documents. The local snapshots contain window titles; clear them when no longer needed."
+            TextField {
+                id: layoutName
+                Layout.fillWidth: true; maximumLength: 48
+                placeholderText: "Layout name (blank = default)"
+                enabled: !layoutProcess.running
+            }
+            ESwitch { id: moveWorkspaces; checked: false; onToggled: (v) => checked = v }
             EText { text: "Allow restore across numbered workspaces" }
             Flow {
                 Layout.fillWidth: true; spacing: 8

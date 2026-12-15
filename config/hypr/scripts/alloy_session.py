@@ -17,6 +17,7 @@ from hypr_ipc import move_window_exact_lua, resize_window_exact_lua, desktop_loc
 
 ADDRESS = re.compile(r"0x[0-9a-fA-F]+\Z")
 MAX = 128
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,47}\Z")
 
 def record(client):
     if not isinstance(client, dict) or not client.get("mapped", True) or client.get("hidden") or client.get("pinned") or client.get("fullscreen") or client.get("fullscreenClient"):
@@ -79,10 +80,16 @@ def plan(saved, clients, move_workspaces=False):
             result.append(move_window_exact_lua(*r["at"], address))
     return result
 
-def location():
+def location(name=""):
+    if name and not NAME.fullmatch(name):
+        raise ValueError("invalid layout name")
     root = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "pi-shell"
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
-    return root / "layout.json"
+    if not name:
+        return root / "layout.json"
+    layouts = root / "layouts"
+    layouts.mkdir(mode=0o700, exist_ok=True)
+    return layouts / (name + ".json")
 
 def save_file(path, entries):
     fd, tmp = tempfile.mkstemp(prefix=".layout-", dir=path.parent)
@@ -101,9 +108,10 @@ def main():
     parser.add_argument("action", choices=("save", "restore", "clear"))
     parser.add_argument("--move-workspaces", action="store_true",
                         help="also move matched windows across numbered workspaces")
+    parser.add_argument("--name", default="", help="named layout; blank uses the original default snapshot")
     args = parser.parse_args()
     try:
-        path = location()
+        path = location(args.name)
         if args.action == "clear":
             path.unlink(missing_ok=True)
             print("Saved layout cleared.")

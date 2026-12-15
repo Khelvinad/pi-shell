@@ -32,10 +32,18 @@ DesktopSettingsServices {
                     if (typeof pd.alloyWidgetOutlines === "boolean") globalState.alloyWidgetOutlines = pd.alloyWidgetOutlines;
                     globalState.alloyNote = typeof pd.alloyNote === "string" ? pd.alloyNote.slice(0, 16000) : "";
                     globalState.alloyQuietRecording = pd.alloyQuietRecording === true;
+                    globalState.alloyQuietGaming = pd.alloyQuietGaming === true;
+                    globalState.alloyQuietLowBattery = pd.alloyQuietLowBattery === true;
+                    globalState.alloyQuietOnBattery = pd.alloyQuietOnBattery === true;
                     if (Array.isArray(pd.alloyActivities)) globalState.alloyActivities = pd.alloyActivities.filter(function(a) {
                         return a && typeof a.name === "string" && a.name.trim() && typeof a.wallpaper === "string";
                     }).slice(0, 20).map(function(a) {
-                        return { name: a.name.slice(0, 48), wallpaper: a.wallpaper, quiet: a.quiet === true };
+                        var result = { name: a.name.slice(0, 48), wallpaper: a.wallpaper, quiet: a.quiet === true };
+                        if (a.rules && typeof a.rules === "object") result.rules = {
+                            recording: a.rules.recording === true, gaming: a.rules.gaming === true,
+                            lowBattery: a.rules.lowBattery === true, onBattery: a.rules.onBattery === true
+                        };
+                        return result;
                     });
                     if (Array.isArray(pd.ncCcRows)) {
                         var seenK = Array.isArray(pd.ncCcKeysSeen) ? pd.ncCcKeysSeen
@@ -203,6 +211,9 @@ DesktopSettingsServices {
         obj.alloyWidgetOutlines = globalState.alloyWidgetOutlines;
         obj.alloyNote = globalState.alloyNote;
         obj.alloyQuietRecording = globalState.alloyQuietRecording;
+        obj.alloyQuietGaming = globalState.alloyQuietGaming;
+        obj.alloyQuietLowBattery = globalState.alloyQuietLowBattery;
+        obj.alloyQuietOnBattery = globalState.alloyQuietOnBattery;
         obj.alloyActivities = globalState.alloyActivities;
         prefsSaver._doSave(JSON.stringify(obj));
         profileStore.recordLive(obj);

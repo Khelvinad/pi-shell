@@ -92,6 +92,23 @@ CalendarServices {
         "_", cfg]);
     }
 
+    // Apply all values together and sync once; never change keybindings.
+    function applyAlloyMagnetPreset(name) {
+        var presets = {
+            subtle: [10, 8, 18, 45],
+            balanced: [7, 16, 22, 70],
+            firm: [7, 26, 40, 120]
+        };
+        if (!Object.prototype.hasOwnProperty.call(presets, name)) return;
+        var v = presets[name];
+        globalState.magnetGap = v[0];
+        globalState.magnetSnapDist = v[1];
+        globalState.magnetBreakAway = v[2];
+        globalState.magnetBreakInto = v[3];
+        savePrefs();
+        syncMagnetFile();
+    }
+
     function setMagnetBool(prop, on) {
       if (["magnetEnabled", "magnetMove", "magnetResize", "magnetResnap", "magnetAlign", "magnetNoAnim"].indexOf(prop) < 0) return;
       on = !!on;

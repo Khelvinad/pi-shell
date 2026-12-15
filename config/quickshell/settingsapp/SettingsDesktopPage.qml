@@ -25,6 +25,19 @@ Item {
 
             DesktopCanvasGroup { id: desktopCanvasGroup }
 
+            ESection {
+                title: "Magnet presets"
+                subtitle: "Adjust floating-window snap distance and release resistance without changing your existing bindings or enable/disable preferences."
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    EButton { text: "Subtle"; onClicked: applyAlloyMagnetPreset("subtle") }
+                    EButton { text: "Balanced"; onClicked: applyAlloyMagnetPreset("balanced") }
+                    EButton { text: "Firm"; onClicked: applyAlloyMagnetPreset("firm") }
+                }
+                EText { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: "Gap " + globalState.magnetGap + " px · Snap " + globalState.magnetSnapDist + " px · Release " + globalState.magnetBreakAway + " px" }
+            }
+
             SettingsGroup {
                 Layout.fillWidth: true
                 title: tr("inf_group_widgets")
