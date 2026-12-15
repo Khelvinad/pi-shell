@@ -546,7 +546,7 @@ stdout: SplitParser {
 IpcHandler {
     target: "alloySnap"
     function show(monitor: string, x: int, y: int, w: int, h: int): void {
-        if (!globalState.alloySnapPreview || globalState.lockScreenActive || w <= 0 || h <= 0) return;
+        if ((!globalState.alloySnapPreview && !globalState.alloyZoneDrop) || globalState.lockScreenActive || w <= 0 || h <= 0) return;
         globalState.alloySnapRect = {monitor: monitor, x: x, y: y, w: w, h: h};
         snapPreviewExpiry.restart();
     }
@@ -554,7 +554,7 @@ IpcHandler {
 }
 Timer { id: snapPreviewExpiry; interval: 1200; onTriggered: globalState.alloySnapRect = null }
 Loader {
-    active: globalState.alloySnapPreview && globalState.alloySnapRect !== null && !globalState.lockScreenActive
+    active: (globalState.alloySnapPreview || globalState.alloyZoneDrop) && globalState.alloySnapRect !== null && !globalState.lockScreenActive
     source: Qt.resolvedUrl("windows/AlloySnapPreview.qml")
 }
 

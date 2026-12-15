@@ -53,6 +53,27 @@ def geometry(m, zone, gap=8):
         raise ValueError("zone too small")
     return result
 
+def edge_zone(monitors, cursor, threshold=24):
+    """Find a half, quarter or full work-area target at the monitor edge."""
+    for m in monitors:
+        try:
+            if m.get("disabled"): continue
+            scale = float(m["scale"])
+            if not math.isfinite(scale) or not .1 <= scale <= 10: continue
+            w,h=int(m["width"]),int(m["height"])
+            if int(m.get("transform",0)) in (1,3,5,7): w,h=h,w
+            w,h=round(w/scale),round(h/scale)
+            px,py=cursor["x"]-int(m["x"]),cursor["y"]-int(m["y"])
+            if not (0 <= px < w and 0 <= py < h): continue
+            left,right=px < threshold,px >= w-threshold
+            top,bottom=py < threshold,py >= h-threshold
+            if left: return m, "topLeft" if top else "bottomLeft" if bottom else "left"
+            if right: return m, "topRight" if top else "bottomRight" if bottom else "right"
+            if top: return m, "full"
+        except (KeyError, ValueError, TypeError, OverflowError):
+            continue
+    return None
+
 def rows(clients, monitors):
     by_id = {m.get("id"):m for m in monitors if not m.get("disabled")}
     result = []

@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "config/hypr/scripts"))
-from alloy_zones import geometry, rows, workarea
+from alloy_zones import geometry, rows, workarea, edge_zone
 
 class ZoneTests(unittest.TestCase):
     def setUp(self):
@@ -17,6 +17,13 @@ class ZoneTests(unittest.TestCase):
     def test_fractional_and_rotated(self):
         m = dict(self.monitor, width=1920, height=1080, transform=1, scale=1.5, reserved=[0,0,0,0])
         self.assertEqual(workarea(m),(-1920,0,720,1280))
+
+    def test_edge_zones(self):
+        for cursor, zone in [((-1919,1),"topLeft"),((-1,500),"right"),((-1900,500),"left"),
+                             ((-960,0),"full"),((-1,1079),"bottomRight")]:
+            self.assertEqual(edge_zone([self.monitor], {"x":cursor[0],"y":cursor[1]})[1],zone)
+        self.assertIsNone(edge_zone([self.monitor],{"x":-960,"y":500}))
+        self.assertIsNone(edge_zone([self.monitor],{"x":0,"y":0}))
 
     def test_reject_invalid(self):
         with self.assertRaises(ValueError): geometry(self.monitor,"bad")

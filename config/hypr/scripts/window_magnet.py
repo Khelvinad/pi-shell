@@ -41,6 +41,7 @@ import time
 from hypr_ipc import move_window_exact_lua, resize_window_exact_lua
 from alloy_snap_preview import Preview, preview_rect
 from alloy_query import COMMANDS, direct_json
+from alloy_zones import edge_zone, geometry, eligible
 RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"  # per-user; /tmp is shared between users
 
 # Settings
@@ -69,11 +70,13 @@ CONFIG_PATH = os.path.join(RUNTIME_DIR, "infinite-desktop-magnet")
 MOVE_ENABLED = True
 RESIZE_ENABLED = True
 SNAP_PREVIEW = False
+ZONE_DROP = False
 _cfg_mtime = None
 
 # JSON key -> (variables it sets, type, min, max)
 _CFG_KEYS = {
     "preview":   (("SNAP_PREVIEW",), bool, None, None),
+    "zoneDrop":  (("ZONE_DROP",), bool, None, None),
     "move":      (("MOVE_ENABLED",), bool, None, None),
     "resize":    (("RESIZE_ENABLED",), bool, None, None),
     "gap":       (("GAP",), int, 0, 40),
@@ -238,9 +241,10 @@ class NoAnim:
 
 
 class WindowMagnet:
-    def __init__(self, is_dragging, wait_for_drag=None):
+    def __init__(self, is_dragging, wait_for_drag=None, zone_state=None):
         self.is_dragging = is_dragging
         self.wait_for_drag = wait_for_drag
+        self.zone_state = zone_state or (lambda: (False, 0, False))
         self.ipc = HyprSocket()
         self.noanim = NoAnim(self.ipc)
         self.preview = Preview()
@@ -272,6 +276,9 @@ class WindowMagnet:
         self.disarmed = set()  # keys that don't attract until moved away
         self.last_intended = None
         self.last_target = None
+        self.zone_mode = False
+        self.zone_seq = 0
+        self.zone_target = None
 
     def _run(self):
         while True:
@@ -297,7 +304,8 @@ class WindowMagnet:
     def _begin(self):
         if self.tries == 0:
             reload_config()
-            if not MOVE_ENABLED:
+            self.zone_mode, self.zone_seq, _ = self.zone_state()
+            if not MOVE_ENABLED and not self.zone_mode:
                 self.gave_up = True
                 return
         self.tries += 1
@@ -309,6 +317,9 @@ class WindowMagnet:
         if not cur or not aw or not aw.get("address"):
             return
         if not aw.get("floating") or aw.get("fullscreen"):
+            self.gave_up = True
+            return
+        if self.zone_mode and not eligible(aw):
             self.gave_up = True
             return
         r = _rect(aw["at"], aw["size"])
@@ -327,6 +338,10 @@ class WindowMagnet:
         self.ws = (aw.get("workspace") or {}).get("id")
         self.w, self.h = aw["size"]
         self.grab = (cur["x"] - aw["at"][0], cur["y"] - aw["at"][1])
+        if self.zone_mode:
+            self.preview_monitors = self.ipc.j("monitors") or []
+            self.active = True
+            return
         self._refresh_others()
 
         # Edges already snapped don't hold the window when pulling it away.
@@ -473,6 +488,20 @@ class WindowMagnet:
         cur = self.ipc.j("cursorpos")
         if not cur:
             return
+        if self.zone_mode:
+            selected = edge_zone(self.preview_monitors, cur)
+            self.zone_target = None
+            if selected:
+                monitor, zone = selected
+                try:
+                    rect = geometry(monitor, zone, min(30, GAP))
+                    self.zone_target = (monitor.get("name"), zone)
+                    self.preview.update(preview_rect([monitor], cur, rect))
+                    return
+                except (ValueError, TypeError, KeyError, OverflowError):
+                    pass
+            self.preview.update(None)
+            return
         ix = int(round(cur["x"] - self.grab[0]))
         iy = int(round(cur["y"] - self.grab[1]))
 
@@ -510,6 +539,24 @@ class WindowMagnet:
     def _end(self):
         self.preview.update(None)
         self.preview_monitors = []
+        if self.active and self.zone_mode:
+            _, seq, released = self.zone_state()
+            if released and seq == self.zone_seq and self.zone_target:
+                time.sleep(.03)
+                _, seq, released = self.zone_state()
+                aw = self.ipc.j("activewindow")
+                cur = self.ipc.j("cursorpos")
+                selection = edge_zone(self.ipc.j("monitors") or [], cur or {})
+                if (released and seq == self.zone_seq and eligible(aw) and
+                    aw.get("address") == self.addr and selection and
+                    (selection[0].get("name"), selection[1]) == self.zone_target):
+                    try:
+                        x,y,w,h = geometry(selection[0], selection[1], min(30, GAP))
+                        self.ipc.dispatch_many([resize_window_exact_lua(w,h,self.addr), move_window_exact_lua(x,y,self.addr)])
+                    except (ValueError, TypeError, KeyError, OverflowError):
+                        pass
+            self._reset()
+            return
         if self.active and self.last_target is not None:
             t, addr = self.last_target, self.addr
             time.sleep(0.03)

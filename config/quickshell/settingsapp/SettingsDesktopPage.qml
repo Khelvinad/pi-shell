@@ -40,6 +40,18 @@ Item {
 
             AlloyWindowZones {}
             ESection {
+                title: "Screen-edge drop zones"
+                subtitle: "Optional Super+Shift+left drag: left/right halves, corner quarters, top full work area. Hold modifiers until releasing the mouse. Normal Super+drag and edge panning remain unchanged."
+                ESettingRow {
+                    label: "Enable screen-edge placement"
+                    ESwitch { checked: globalState.alloyZoneDrop; onToggled: (v) => {
+                        globalState.alloyZoneDrop = v;
+                        if (!v) globalState.alloySnapRect = null;
+                        savePrefs(); syncMagnetFile();
+                    } }
+                }
+            }
+            ESection {
                 title: "Live magnet feedback"
                 subtitle: "Optional outline while an existing window magnet is snapped. Does not change drag or release behavior."
                 ESettingRow {

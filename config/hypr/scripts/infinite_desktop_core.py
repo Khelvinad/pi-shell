@@ -13,6 +13,7 @@ from hypr_ipc import move_window_exact_lua, batch_async
 from zoom_canvas import CanvasZoom
 from alloy_query import query_json
 from window_magnet import WindowMagnet, ResizeMagnet
+import window_magnet as magnet_config
 RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"  # per-user; /tmp is shared between users
 
 DEVICE_RESCAN_INTERVAL = 3.0
@@ -23,6 +24,7 @@ REL_WHEEL = 8   # hi-res mice also send REL_WHEEL_HI_RES (11); counting both dou
 KEY_LEFTMETA = 125; KEY_RIGHTMETA = 126
 KEY_LEFTALT = 56; KEY_RIGHTALT = 100
 KEY_LEFTCTRL = 29; KEY_RIGHTCTRL = 97
+KEY_LEFTSHIFT = 42; KEY_RIGHTSHIFT = 54
 BTN_LEFT = 272; BTN_RIGHT = 273
 
 try:
@@ -120,6 +122,9 @@ STATE_FILE = os.path.join(RUNTIME_DIR, "infinite-desktop-state")   # 'inverse' |
 lock = threading.Lock()
 _drag_changed = threading.Condition(lock)
 super_pressed = False; alt_pressed = False; ctrl_pressed = False; btn_left = False; btn_right = False
+shift_keys = set()
+zone_gesture = False
+zone_cancelled = False
 acc_x = 0.0; acc_y = 0.0
 frame_held_hidden = False   # last state sent to Quickshell (avoids IPC spam)
 mouse_rel_x = 0
@@ -233,6 +238,13 @@ def pan_other_windows(excluded_addr, dx, dy, workspace_id):
 def move_drag_active():
     return super_pressed and btn_left and not alt_pressed and not ctrl_pressed
 
+def edge_pan_active():
+    return move_drag_active() and not zone_gesture
+
+def zone_state():
+    with lock:
+        return zone_gesture, input_press_seq, (not btn_left and not zone_cancelled)
+
 def resize_drag_active():
     return super_pressed and btn_right and not btn_left and not alt_pressed and not ctrl_pressed
 
@@ -249,11 +261,11 @@ def monitor_window_drag():
     while True:
         try:
             with _drag_changed:
-                if not move_drag_active():
+                if not edge_pan_active():
                     dragged_addr = None
                     mouse_rel_x = mouse_rel_y = 0
-                    _drag_changed.wait_for(move_drag_active)
-                is_dragging = move_drag_active()
+                    _drag_changed.wait_for(edge_pan_active)
+                is_dragging = edge_pan_active()
                 mouse_dx = mouse_rel_x
                 mouse_dy = mouse_rel_y
                 mouse_rel_x = 0
@@ -331,7 +343,7 @@ def scan_devices():
 
 def kbd_reader_device(path):
     """Reader thread for one keyboard."""
-    global super_pressed, alt_pressed, ctrl_pressed, frame_held_hidden, input_press_seq
+    global super_pressed, alt_pressed, ctrl_pressed, frame_held_hidden, input_press_seq, zone_cancelled
     try:
         fd = open(path, 'rb')
     except Exception:
@@ -359,8 +371,13 @@ def kbd_reader_device(path):
                 alt_pressed = (value == 1)
             elif code in (KEY_LEFTCTRL, KEY_RIGHTCTRL):
                 ctrl_pressed = (value == 1)
+            elif code in (KEY_LEFTSHIFT, KEY_RIGHTSHIFT):
+                if value == 1: shift_keys.add(code)
+                else: shift_keys.discard(code)
+            if btn_left and zone_gesture and (not super_pressed or not shift_keys or alt_pressed or ctrl_pressed):
+                zone_cancelled = True
 
-            if code in (KEY_LEFTMETA, KEY_RIGHTMETA, KEY_LEFTALT, KEY_RIGHTALT, KEY_LEFTCTRL, KEY_RIGHTCTRL):
+            if code in (KEY_LEFTMETA, KEY_RIGHTMETA, KEY_LEFTALT, KEY_RIGHTALT, KEY_LEFTCTRL, KEY_RIGHTCTRL, KEY_LEFTSHIFT, KEY_RIGHTSHIFT):
                 _drag_changed.notify_all()
             combo = super_pressed and alt_pressed
             if combo != frame_held_hidden:
@@ -380,7 +397,7 @@ def kbd_reader_device(path):
 
 def mouse_reader_device(path):
     """Reader thread for one mouse."""
-    global acc_x, acc_y, btn_left, btn_right, mouse_rel_x, mouse_rel_y, _plx_x, _plx_y, input_press_seq
+    global acc_x, acc_y, btn_left, btn_right, mouse_rel_x, mouse_rel_y, _plx_x, _plx_y, input_press_seq, zone_gesture, zone_cancelled
     try:
         fd = open(path, 'rb')
     except Exception:
@@ -401,17 +418,22 @@ def mouse_reader_device(path):
                 zoomer.add_steps(value)
             continue
 
+        if etype == EV_KEY and code == BTN_LEFT and value == 1 and super_pressed and shift_keys:
+            magnet_config.reload_config()
         with lock:
             if etype == EV_KEY and code == BTN_LEFT:
                 btn_left = (value == 1)
                 if value == 1:
                     input_press_seq += 1
+                    zone_gesture = bool(super_pressed and shift_keys and not alt_pressed and not ctrl_pressed and magnet_config.ZONE_DROP)
+                    zone_cancelled = False
+                    mouse_rel_x = mouse_rel_y = 0
                 _drag_changed.notify_all()
             elif etype == EV_KEY and code == BTN_RIGHT:
                 btn_right = (value == 1)
                 _drag_changed.notify_all()
             elif etype == EV_REL:
-                if move_drag_active():
+                if edge_pan_active():
                     if code == REL_X:
                         mouse_rel_x += value
                     elif code == REL_Y:
@@ -473,7 +495,7 @@ zoomer = CanvasZoom()
 threading.Thread(target=device_manager, daemon=True).start()
 threading.Thread(target=monitor_window_drag, daemon=True).start()
 threading.Thread(target=parallax_sender, daemon=True).start()
-WindowMagnet(move_drag_active, wait_for_drag).start()
+WindowMagnet(move_drag_active, wait_for_drag, zone_state).start()
 ResizeMagnet(resize_drag_active, wait_for_drag).start()
 print("Infinite desktop running", flush=True)
 

@@ -5,6 +5,7 @@ import "AlloyRules.js" as AlloyRules
 PanelsState {
     // Activity data is global, not part of a wallpaper snapshot.
     property bool alloySnapPreview: false
+    property bool alloyZoneDrop: false
     property var alloySnapRect: null
     property bool alloyArchiveEnabled: false
     property int alloyClipboardExpiryHours: 0

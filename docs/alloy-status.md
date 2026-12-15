@@ -121,8 +121,12 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - A unique newly launched class or desktop-entry alias can match even if its initial title changed; ambiguous, previously running, special and fullscreen windows are not guessed. The user can still use the separate reopen and layout actions.
 - Application-internal document/tab state is not captured or reconstructed.
 
+## Optional screen-edge drop placement
+- Super+Shift+left drag (existing Hyprland binding) can opt into screen-edge zone preview and placement on release; normal Super+drag and its edge panning are unchanged. Disabled by default. Cancels if modifiers are released first; revalidates the active floating window and monitor before placement.
+- Tests cover logical edge/corner selection. Actual gesture behavior requires compositor testing.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, additional automation triggers/actions, automatic drag-to-screen-zone placement, expanded privacy history/VPN details, application-internal document/tab restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, additional automation triggers/actions, expanded privacy history/VPN details, application-internal document/tab restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.
