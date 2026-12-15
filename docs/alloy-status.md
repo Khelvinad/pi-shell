@@ -24,6 +24,12 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Outlined base frame for remaining widget variants (preserves their internal face), editor move/resize undo and redo, capped at 30 snapshots per edit session.
 - Hidden calendar/weather timer gating.
 
+## Panel and clipboard pass
+- Restyled launcher search surface without changing geometry or model.
+- Media, monitor, gaming and power-dialog surface styling.
+- Clipboard text search and bounded pinned entries using existing local history persistence. Clear all still clears pins; lowering history limit may evict pins.
+- Notification timeline defaults to individual entries; optional group-by-app toggle.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, other widget variants, full activity restoration, general automation rules, advanced snapping, theme export/import, detailed privacy/network inspection, session restoration, scratchpads, Rust migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

@@ -42,7 +42,9 @@ Rectangle {
     Layout.fillWidth: true
     Layout.preferredWidth: 1
     implicitHeight: isFps ? 118 : 112
-    radius: m3.cPanel(24)
+    radius: m3.cPanel(12)
+    border.width: 1
+    border.color: ga(pal.alloyOutline, 0.55)
     color: gamingWindow.floatLayout ? ga(gmMetricRepeater._card, gamingWindow.floatAlpha)
     : gmMetricRepeater._glass ? ga(gmMetricRepeater._card, 0.6) : gmMetricRepeater._card
     Behavior on color { M3ColorAnim { ms: m3.durFast } }

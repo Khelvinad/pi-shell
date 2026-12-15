@@ -166,12 +166,23 @@ BatteryServices {
 
     // ── text history (images / files are never stored) ──
     readonly property int clipHistMaxChars: 20000
+    // Pinned entries consume the same bounded history budget as ordinary entries.
+    function clipHistOrder(items, n) {
+        return items.filter(function(e) { return e.pinned === true; }).concat(items.filter(function(e) { return e.pinned !== true; })).slice(0, n);
+    }
+    function clipHistTogglePin(t) {
+        globalState.clipHistory = clipHistOrder(globalState.clipHistory.map(function(e) {
+            return e.t === t ? { t: e.t, ts: e.ts, pinned: e.pinned !== true } : e;
+        }), globalState.clipHistoryLimit);
+        clipHistSave.restart();
+    }
     function clipHistPush(t) {
         if (typeof t !== "string" || t.trim() === "") return;
         t = t.substring(0, clipHistMaxChars);
+        var previous = globalState.clipHistory.find(function(e) { return e.t === t; });
         var h = globalState.clipHistory.filter(function (e) { return e.t !== t; });
-        h.unshift({ t: t, ts: Date.now() });
-        globalState.clipHistory = h.slice(0, globalState.clipHistoryLimit);
+        h.unshift({ t: t, ts: Date.now(), pinned: previous ? previous.pinned === true : false });
+        globalState.clipHistory = clipHistOrder(h, globalState.clipHistoryLimit);
         clipHistSave.restart();
     }
     function clipHistRemove(t) {
@@ -214,11 +225,11 @@ BatteryServices {
             try {
                 var d = JSON.parse(clipHistFile.text() || "{}");
                 var items = (d.items || []).filter(function (e) { return e && typeof e.t === "string" && e.t !== ""; })
-                    .map(function (e) { return { t: e.t, ts: e.ts || 0 }; });
+                    .map(function (e) { return { t: e.t.substring(0, clipHistMaxChars), ts: e.ts || 0, pinned: e.pinned === true }; });
                 // anything already captured this session stays on top
-                var seen = {};
+                var seen = Object.create(null);
                 cur.forEach(function (e) { seen[e.t] = true; });
-                globalState.clipHistory = cur.concat(items.filter(function (e) { return !seen[e.t]; })).slice(0, globalState.clipHistoryLimit);
+                globalState.clipHistory = clipHistOrder(cur.concat(items.filter(function (e) { return !seen[e.t]; })), globalState.clipHistoryLimit);
             } catch (e) {}
             clipHistFile.loadedOnce = true;
             clipHistSave.restart();

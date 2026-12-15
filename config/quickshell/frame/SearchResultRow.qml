@@ -42,7 +42,7 @@ Item {
         height: srr.rowH
         topLeftRadius: srr.topR; topRightRadius: srr.topR
         bottomLeftRadius: srr.botR; bottomRightRadius: srr.botR
-        color: globalState.glassMode ? ga(containerDark(pal.secondaryCont), 0.6) : containerDark(pal.secondaryCont)
+        color: globalState.glassMode ? ga(pal.alloyRaised, 0.87) : pal.alloyRaised
         Rectangle {
             anchors.fill: parent
             topLeftRadius: srr.topR; topRightRadius: srr.topR

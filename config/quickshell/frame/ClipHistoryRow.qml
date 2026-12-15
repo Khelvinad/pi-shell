@@ -13,6 +13,7 @@ Rectangle {
     property real reveal: 1
     signal copy(string t)
     signal remove(string t)
+    signal pin(string t)
 
     readonly property string t: entry.t
     readonly property bool current: globalState.clipKind === "text" && globalState.clipText === t
@@ -44,7 +45,9 @@ Rectangle {
     bottomLeftRadius: last ? outerR : innerR
     bottomRightRadius: last ? outerR : innerR
     height: 58
-    color: current ? m3.primaryContainer : (rowHov.hovered ? m3.cardTileHi : m3.cardTile)
+    color: current ? m3.primaryContainer : (rowHov.hovered ? pal.alloyHigh : pal.alloyRaised)
+    border.width: 1
+    border.color: ga(pal.alloyOutline, 0.45)
     Behavior on color { M3ColorAnim { ms: m3.durFast } }
 
     Spring { id: pressS; token: "spatialFast"; target: rowMa.pressed ? 0.97 : 1 }
@@ -120,6 +123,13 @@ Rectangle {
             EIcon { anchors.centerIn: parent; name: "check"; size: 16; color: m3.inkPrimary }
         }
         ClipIconButton {
+            visible: rowHov.hovered || row.entry.pinned === true
+            glyph: row.entry.pinned === true ? "keep_off" : "keep"
+            iconColor: row.entry.pinned === true ? pal.primary : m3.inkSurfaceVariant
+            onClicked: row.pin(row.t)
+            z: 3
+        }
+        ClipIconButton {
             visible: rowHov.hovered
             glyph: "close"
             iconColor: row.current ? m3.inkPrimaryContainer : m3.inkSurfaceVariant
@@ -133,7 +143,7 @@ Rectangle {
     MouseArea {
         id: rowMa
         anchors.fill: parent
-        anchors.rightMargin: 44
+        anchors.rightMargin: Math.max(44, actions.width + 10)
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: { row.flash(); row.copy(row.t); }
@@ -141,7 +151,7 @@ Rectangle {
     }
     ClipDragSource {
         anchors.fill: parent
-        anchors.rightMargin: 44
+        anchors.rightMargin: Math.max(44, actions.width + 10)
         hoverCursor: Qt.PointingHandCursor
         mime: ({ "text/plain": row.t, "text/plain;charset=utf-8": row.t })
         onDraggingChanged: clipBulgePopup.dragStateChanged(dragging)

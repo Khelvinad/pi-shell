@@ -60,7 +60,7 @@ Item {
                 Repeater {
                     id: gmMetricRepeater
                     model: gmFloatMetrics.visible ? parent.keys : []
-                    property color _card:     m3.surfaceContainerHigh
+                    property color _card:     pal.alloyHigh
                     property color _primary:  m3.primary
                     property color _onSurf:   m3.inkSurface
                     property color _onSurfVar: m3.inkSurfaceVariant

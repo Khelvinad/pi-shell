@@ -25,7 +25,10 @@ Item {
             return [n.appName, n.summary, n.body].some(function(v) { return String(v || "").toLowerCase().indexOf(q) >= 0; });
         });
     }
-    property var _groups: globalState.groupNotifications(_filtered)
+    property bool groupByApp: false
+    property var _groups: groupByApp ? globalState.groupNotifications(_filtered) : _filtered.map(function(n, i) {
+        return {key: "entry:" + String(n.id !== undefined ? n.id : i), appName: n.appName || n.desktopEntry || "", items: [n]};
+    })
     function _delayedCall(delayMs, fn) {
         var t = notifDelayTimerComp.createObject(notifPage, { interval: Math.max(0, delayMs) });
         if (!t) { fn(); return; }
@@ -68,6 +71,7 @@ Item {
                     font.family: globalState.fontSecondary; font.pixelSize: Math.round(10 * globalState.fontScale); color: pal.muted
                 }
                 Item { Layout.fillWidth: true }
+                EIconButton { icon: "\ue8ef"; toggleable: true; checked: notifPage.groupByApp; onClicked: notifPage.groupByApp = !notifPage.groupByApp }
                 Rectangle {
                     id: clearAllBtn
                     visible: notifPage._notifs.length > 0

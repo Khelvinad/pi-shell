@@ -19,9 +19,11 @@ Rectangle {
     Layout.alignment: Qt.AlignCenter
     color: {
         if (pills) return "transparent";
-        var c = (active && vert) ? pal.primaryCont : pal.secondaryCont;
+        var c = (active && vert) ? pal.primaryCont : pal.alloyRaised;
         return globalState.glassMode ? ga(c, 0.6) : c;
     }
+    border.width: pills ? 0 : 1
+    border.color: ga(pal.alloyOutline, 0.55)
     Behavior on color { M3ColorAnim {} }
 
     function open() {

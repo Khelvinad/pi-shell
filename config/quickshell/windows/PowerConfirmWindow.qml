@@ -60,8 +60,10 @@ PanelWindow {
             anchors.centerIn: parent
             width: Math.min(parent.width - 48, Math.max(380, pcOthersRow.visible ? pcOthersRow.implicitWidth + 48 : 0))
             height: pcCol.implicitHeight + 48
-            radius: m3.cPanel(32)
-            color: globalState.glassMode ? ga(pal.surfacePop, 0.9) : pal.surfacePop
+            radius: m3.cPanel(16)
+            color: globalState.glassMode ? ga(pal.alloyPop, 0.9) : pal.alloyPop
+            border.width: 1
+            border.color: pal.alloyOutline
             opacity: Math.min(1, pcFade.value)
             scale: 0.9 + 0.1 * pcProg.value
             enabled: powerConfirmWin.shown

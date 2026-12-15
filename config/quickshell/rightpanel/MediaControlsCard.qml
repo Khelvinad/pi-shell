@@ -10,7 +10,9 @@ Rectangle {
     property alias mediaPanelDrag: mediaPanelDrag
     Layout.fillWidth: true
     radius: m3.cPanel(16)
-    color: globalState.glassMode ? ga(containerDark(pal.secondaryCont), 0.6) : containerDark(pal.secondaryCont)
+    color: globalState.glassMode ? ga(pal.alloyRaised, 0.87) : pal.alloyRaised
+    border.width: 1
+    border.color: ga(pal.alloyOutline, 0.55)
     implicitHeight: mediaCtrlCol.implicitHeight + 20
 
     ColumnLayout {

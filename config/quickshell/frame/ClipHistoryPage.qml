@@ -6,11 +6,12 @@ import "../ui"
 // Clipboard text history (newest first, capped), with a limit chip and a two-step "clear all"
 WxPage {
     id: hp
-    readonly property var items: globalState.clipHistory
+    readonly property var items: globalState.clipHistory.filter(function(e) { return !filter.text.trim() || e.t.toLowerCase().indexOf(filter.text.trim().toLowerCase()) >= 0; })
+    readonly property real filterH: 34
     readonly property real barH: 32
     readonly property real rowH: 58
     readonly property real gap: 3
-    readonly property real listH: items.length * (rowH + gap) - gap
+    readonly property real listH: Math.max(0, items.length * (rowH + gap) - gap) + filterH + 6
     property real now: Date.now()
     Timer { interval: 30000; repeat: true; running: hp.shown && clipBulgePopup.isOpen; triggeredOnStart: true; onTriggered: hp.now = Date.now() }
 
@@ -66,7 +67,7 @@ WxPage {
         Rectangle {
             id: clearBtn
             property bool armed: false
-            visible: hp.items.length > 0
+            visible: globalState.clipHistory.length > 0
             anchors.right: parent.right
             height: hp.barH
             width: clrRow.implicitWidth + 24
@@ -105,10 +106,18 @@ WxPage {
         }
     }
 
+    TextField {
+        id: filter
+        x: 0; y: hp.barH + 4; width: hp.width; height: hp.filterH
+        placeholderText: "Search clipboard"
+        font.family: globalState.fontSecondary
+        color: pal.alloyText
+        background: Rectangle { radius: m3.cCtl(8); color: pal.alloyRaised; border.width: 1; border.color: pal.alloyOutline }
+    }
     ListView {
         id: list
         RoundClip { target: list }
-        y: hp.barH + 10
+        y: hp.barH + hp.filterH + 10
         width: hp.width
         height: hp.height - y
         clip: true
@@ -125,6 +134,7 @@ WxPage {
             reveal: hp.st(Math.min(index, 6) + 1)
             onCopy: (t) => clipHistCopy(t)
             onRemove: (t) => clipHistRemove(t)
+            onPin: (t) => clipHistTogglePin(t)
         }
         add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 } }
         displaced: Transition { NumberAnimation { property: "y"; duration: 260; easing.type: Easing.BezierSpline; easing.bezierCurve: m3.emphasizedDecelerate } }
@@ -139,7 +149,7 @@ WxPage {
         EIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "history_toggle_off"; size: 30; color: m3.inkSurfaceVariant }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: tr("clip_history_empty")
+            text: filter.text.trim() ? "No matching entries" : tr("clip_history_empty")
             font.family: globalState.fontSecondary; font.pixelSize: Math.round(12 * globalState.fontScale); font.weight: Font.Medium
             color: m3.inkSurfaceVariant
         }

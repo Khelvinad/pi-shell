@@ -18,8 +18,10 @@ Rectangle {
     Layout.fillHeight: true
     Layout.preferredWidth: 1
     Layout.preferredHeight: 10
-    radius: m3.cPanel(22)
-    color: globalState.glassMode ? ga(pal.surface, 0.5) : pal.surface
+    radius: m3.cPanel(12)
+    color: globalState.glassMode ? ga(pal.alloySurface, 0.87) : pal.alloySurface
+    border.width: 1
+    border.color: ga(pal.alloyOutline, 0.55)
     clip: true
     RowLayout {
         id: metTop
