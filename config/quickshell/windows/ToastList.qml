@@ -25,8 +25,8 @@ ListView {
     property color _primary:        pal.primary
     property color _onPrimary:      pal.colorOnPrimary
     property color _error:          pal.error
-    property color _cardBg:         pal.surfaceElevated
-    property color _outline:        pal.mutedDeep
+    property color _cardBg:         pal.alloyRaised
+    property color _outline:        pal.alloyOutline
     property color _ink:            pal.colorOnSurface
     property color _inkPrimary:     pal.primary
     property color _errCont:        pal.errorCont
@@ -92,7 +92,7 @@ ListView {
             visible: toastDelegate.isRec
             width: toastListView.width
             height: toastDelegate.height
-            cardColor: globalState.glassMode ? ga(toastListView._cardBg, 0.88) : toastListView._cardBg
+            cardColor: globalState.alloyGlassEnabled ? ga(toastListView._cardBg, Math.max(0.87, globalState.alloyGlassOpacity)) : toastListView._cardBg
             textColor: toastListView._ink
             subColor: toastListView._colorOnSurfVar
             mutedColor: toastListView._muted
@@ -110,7 +110,7 @@ ListView {
             height: toastDelegate.height
             topLeftRadius: m3.cPanel(18); bottomLeftRadius: m3.cPanel(18)
             topRightRadius: m3.cPanel(4); bottomRightRadius: m3.cPanel(4)
-            color: globalState.glassMode ? ga(toastDelegate._bg, 0.88) : toastDelegate._bg
+            color: globalState.alloyGlassEnabled ? ga(toastDelegate._bg, Math.max(0.87, globalState.alloyGlassOpacity)) : toastDelegate._bg
         }
         Rectangle {
             id: toastCloseSeg
@@ -125,7 +125,7 @@ ListView {
                 anchors.fill: parent
                 topLeftRadius: toastCloseR.value; bottomLeftRadius: toastCloseR.value
                 topRightRadius: m3.cPanel(18); bottomRightRadius: m3.cPanel(18)
-                color: globalState.glassMode ? ga(toastDelegate._bg, 0.88) : toastDelegate._bg
+                color: globalState.alloyGlassEnabled ? ga(toastDelegate._bg, Math.max(0.87, globalState.alloyGlassOpacity)) : toastDelegate._bg
             }
             Rectangle {
                 anchors.fill: parent

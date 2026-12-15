@@ -16,7 +16,9 @@ Rectangle {
     signal released()
     Layout.fillWidth: true
     radius: m3.cPanel(14)
-    color: globalState.glassMode ? ga(containerDark(pal.secondaryCont), 0.6) : containerDark(pal.secondaryCont)
+    color: globalState.alloyGlassEnabled ? ga(pal.alloyRaised, globalState.alloyGlassOpacity) : pal.alloyRaised
+    border.width: 1
+    border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength * 0.65)
     implicitHeight: row.implicitHeight + 20
 
     RowLayout {
@@ -33,6 +35,7 @@ Rectangle {
         }
         PercentSlider {
             id: track
+            industrial: true
             Layout.fillWidth: true
             opacity: sc.muted ? 0.4 : 1.0
             property real displayPct: sc.level

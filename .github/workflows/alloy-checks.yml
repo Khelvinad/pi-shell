@@ -18,3 +18,17 @@ jobs:
           persist-credentials: false
       - name: Backend and protected source checks
         run: bash scripts/check-alloy.sh
+  qml-syntax:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Qt QML parser
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qt6-declarative-dev-tools
+      - name: Parse changed QML source
+        run: bash scripts/check-alloy-qml.sh

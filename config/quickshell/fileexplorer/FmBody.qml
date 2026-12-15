@@ -30,7 +30,7 @@ Item {
         y: 0
         width: body.width - x - gap - (details.visible ? details.width + gap : 0)
         height: body.height - gap - (pickBar.visible ? pickBar.height : 0)
-        Rectangle { anchors.fill: parent; radius: fm.rc(fm.px(28)); color: fm.bgPane }
+        Rectangle { anchors.fill: parent; radius: fm.rc(fm.px(12)); color: fm.bgPane; border.width: 1; border.color: fm.ga(fm.cMuted, fm.alloyLine * 0.45) }
         Repeater {
             id: tabRep
             model: fm.tabsModel

@@ -9,8 +9,10 @@ Rectangle {
     property string icon: ""
     property alias headerTrailing: esecTrail.data
     Layout.fillWidth: true
-    radius: m3.corner(28)
-    color: m3.glassy(m3.surfaceContainerLow, 0.6)
+    radius: m3.corner(14)
+    color: globalState.alloyGlassEnabled ? ga(pal.alloySurface, globalState.alloyGlassOpacity) : pal.alloySurface
+    border.width: 1
+    border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength * 0.65)
     implicitHeight: esecCol.implicitHeight + 48
     ColumnLayout {
         id: esecCol

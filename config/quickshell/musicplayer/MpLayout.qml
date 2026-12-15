@@ -47,6 +47,8 @@ Rectangle {
     id: rootBg
     anchors.fill: parent
     color: mp.lyrFull ? mp.bgLyrFull : mp.bgWindow
+    border.width: mp.lyrFull ? 0 : 1
+    border.color: mp.ga(mp.cMuted, mp.alloyLine * 0.55)
     Behavior on color { ColorAnimation { duration: mp.themeSwitching ? 0 : 340; easing.type: Easing.OutCubic } }
     clip: true
 

@@ -90,6 +90,10 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Visual placement chooser with half, quarter, asymmetric and full work-area layouts for selected floating windows. Uses the target monitor's logical dimensions, scale, transform and reserved edges.
 - Explicit placement only; no live drag-triggered snap overlay. Original magnet and overview behavior is retained.
 
+## Shared visual components and QML checks
+- Shared settings sections, file explorer content frame, music player window frame, secondary slider cards and screenshot completion toasts use Alloy geometry and wallpaper-derived outlines. Secondary sliders use the industrial meter.
+- CI now parses changed QML files with Qt tooling in a separate job. This checks syntax, not Quickshell imports, dynamic bindings or compositor behavior.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, additional automation triggers/actions, live drag-triggered snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 

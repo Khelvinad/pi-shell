@@ -48,9 +48,9 @@ PanelWindow {
         anchors.margins: 16
         width:  200
         height: 90
-        radius: m3.cPanel(20)
-        color: globalState.glassMode ? ga(pal.surface, 0.6) : pal.surface
-        border.color: pal.surfacePop; border.width: 1
+        radius: m3.cPanel(12)
+        color: globalState.alloyGlassEnabled ? ga(pal.alloySurface, globalState.alloyGlassOpacity) : pal.alloySurface
+        border.color: ga(pal.alloyOutline, globalState.alloyOutlineStrength); border.width: 1
 
         property real showY: 0
         property real hideY: 24
