@@ -39,6 +39,7 @@ import threading
 import time
 
 from hypr_ipc import move_window_exact_lua, resize_window_exact_lua
+from alloy_snap_preview import Preview, preview_rect
 RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"  # per-user; /tmp is shared between users
 
 # Settings
@@ -66,10 +67,12 @@ NO_ANIM_WHILE_DRAG = True  # no_anim only on the dragged window
 CONFIG_PATH = os.path.join(RUNTIME_DIR, "infinite-desktop-magnet")
 MOVE_ENABLED = True
 RESIZE_ENABLED = True
+SNAP_PREVIEW = False
 _cfg_mtime = None
 
 # JSON key -> (variables it sets, type, min, max)
 _CFG_KEYS = {
+    "preview":   (("SNAP_PREVIEW",), bool, None, None),
     "move":      (("MOVE_ENABLED",), bool, None, None),
     "resize":    (("RESIZE_ENABLED",), bool, None, None),
     "gap":       (("GAP",), int, 0, 40),
@@ -233,6 +236,8 @@ class WindowMagnet:
         self.is_dragging = is_dragging
         self.ipc = HyprSocket()
         self.noanim = NoAnim(self.ipc)
+        self.preview = Preview()
+        self.preview_monitors = []
         self._reset()
 
     def start(self):
@@ -327,6 +332,7 @@ class WindowMagnet:
                     self._disarm(c["key"])
 
         self.noanim.enable(self.addr)
+        self.preview_monitors = (self.ipc.j("monitors") or []) if SNAP_PREVIEW else []
         self.active = True
         log("drag", self.addr, "gap", self.gap, "desarmados", self.disarmed)
 
@@ -477,6 +483,8 @@ class WindowMagnet:
         fy = sy["pos"] if sy else iy
         snapped = sx is not None or sy is not None
         target = (int(fx), int(fy))
+        if SNAP_PREVIEW:
+            self.preview.update(preview_rect(self.preview_monitors, cur, (*target, self.w, self.h)) if snapped else None)
 
         if snapped:
             if (ix, iy) != self.last_intended or target != self.last_target:
@@ -490,6 +498,8 @@ class WindowMagnet:
 
     # drag end
     def _end(self):
+        self.preview.update(None)
+        self.preview_monitors = []
         if self.active and self.last_target is not None:
             t, addr = self.last_target, self.addr
             time.sleep(0.03)

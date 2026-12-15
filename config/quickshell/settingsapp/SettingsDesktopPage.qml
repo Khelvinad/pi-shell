@@ -39,6 +39,18 @@ Item {
             }
 
             AlloyWindowZones {}
+            ESection {
+                title: "Live magnet feedback"
+                subtitle: "Optional outline while an existing window magnet is snapped. Does not change drag or release behavior."
+                ESettingRow {
+                    label: "Show live snap outline"
+                    ESwitch { checked: globalState.alloySnapPreview; onToggled: (v) => {
+                        globalState.alloySnapPreview = v;
+                        if (!v) globalState.alloySnapRect = null;
+                        savePrefs(); syncMagnetFile();
+                    } }
+                }
+            }
 
             SettingsGroup {
                 Layout.fillWidth: true

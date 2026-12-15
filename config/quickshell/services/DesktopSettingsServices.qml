@@ -76,6 +76,7 @@ CalendarServices {
 
     function syncMagnetFile() {
       var cfg = JSON.stringify({
+        preview:   globalState.alloySnapPreview,
         enabled:   globalState.magnetEnabled,
         move:      globalState.magnetMove,
         resize:    globalState.magnetResize,

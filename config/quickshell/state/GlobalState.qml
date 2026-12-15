@@ -4,6 +4,8 @@ import "AlloyRules.js" as AlloyRules
 // Shell-wide state; each base type in the chain holds one domain
 PanelsState {
     // Activity data is global, not part of a wallpaper snapshot.
+    property bool alloySnapPreview: false
+    property var alloySnapRect: null
     property bool alloyArchiveEnabled: false
     property int alloyClipboardExpiryHours: 0
     property var alloyArchive: []

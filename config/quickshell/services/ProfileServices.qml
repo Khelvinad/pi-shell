@@ -159,6 +159,7 @@ PrefsServices {
 
     function stripProfileGlobals(o) {
         if (!o) return o;
+        delete o.alloySnapPreview;
         delete o.alloyArchiveEnabled;
         delete o.alloyClipboardExpiryHours;
         delete o.alloyGlassEnabled;

@@ -103,8 +103,12 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - The common Hyprland query helper uses bounded direct IPC for supported single read-only commands, with the original hyprctl timeout and fallback. All compositor mutations remain on the proven existing path.
 - The input, zoom, magnet and D-Bus portal implementations remain Python. Rewriting them before parity and performance evidence would risk existing desktop behavior; this is a hybrid backend, not a complete Rust migration.
 
+## Live magnet feedback
+- Optional noninteractive, screen-local outline of the existing magnet's actual target during Super+drag. Throttled updates, a short stale-preview timeout, and no overlay or IPC activity while idle. Existing snapping and release behavior remains unchanged.
+- This is visual feedback for existing magnet snaps, not an automatic edge-to-zone placement gesture; the explicit zone chooser remains available.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, additional automation triggers/actions, live drag-triggered snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, additional automation triggers/actions, automatic drag-to-screen-zone placement, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.
