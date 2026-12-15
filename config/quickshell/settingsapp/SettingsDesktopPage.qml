@@ -38,6 +38,8 @@ Item {
                 EText { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: "Gap " + globalState.magnetGap + " px · Snap " + globalState.magnetSnapDist + " px · Release " + globalState.magnetBreakAway + " px" }
             }
 
+            AlloyWindowZones {}
+
             SettingsGroup {
                 Layout.fillWidth: true
                 title: tr("inf_group_widgets")

@@ -86,8 +86,12 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Activity snapshots now include validated widget geometry/visibility and custom rules. On wallpaper changes, the service restores activity settings after the wallpaper profile switch, without depending on the settings page staying loaded.
 - Activity-specific settings do not overwrite fonts or bar geometry. Existing per-wallpaper profile behavior is retained.
 
+## Window placement zones
+- Visual placement chooser with half, quarter, asymmetric and full work-area layouts for selected floating windows. Uses the target monitor's logical dimensions, scale, transform and reserved edges.
+- Explicit placement only; no live drag-triggered snap overlay. Original magnet and overview behavior is retained.
+
 ## Not implemented yet
-Full visual redesign of all remaining panels/apps, additional automation triggers/actions, snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
+Full visual redesign of all remaining panels/apps, additional automation triggers/actions, live drag-triggered snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
 ## Test safely
 The standalone visual sandbox uses Qt Quick and Qt Quick Controls only, with simulated colors and controls. It does not load the shell root, acquire notification ownership or alter your configuration. From the clone, run `bash preview/run.sh`. This is a visual preview, not a full-shell integration test.
