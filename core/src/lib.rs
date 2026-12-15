@@ -1,6 +1,6 @@
 //! Native read-only Hyprland IPC, input event batches and canvas motion.
-mod motion;
 //! The caller retains the Python and hyprctl fallback paths.
+mod motion;
 use std::ffi::CStr;
 use std::io::{self, Read, Write};
 use std::os::raw::c_char;
