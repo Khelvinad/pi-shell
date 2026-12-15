@@ -74,7 +74,7 @@ Item {
             if (globalState.searchMode === "files") {
                 var files = globalState.fileSearchResults;
                 if (files.length > 0) {
-                    Quickshell.execDetached(["env", "-u", "GALLIUM_THREAD", "-u", "mesa_glthread", "-u", "MALLOC_CONF", "bash", "-c", files[0].exec]);
+                    if (files[0].filePath) Quickshell.execDetached(["env", "-u", "GALLIUM_THREAD", "-u", "mesa_glthread", "-u", "MALLOC_CONF", "kitty", "-e", "yazi", files[0].filePath]);
                     topSearchInput.text = "";
                     leftPanelContent.leftLauncherCard.searchQuery = "";
                     globalState.calendarMenuOpen = false;

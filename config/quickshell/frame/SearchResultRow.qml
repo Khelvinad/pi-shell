@@ -133,7 +133,7 @@ Item {
             onReleased: srr.guard.clickGuard = false
             onClicked: {
                 if (globalState.searchMode !== "files") globalState.launchApp(modelData);
-                else Quickshell.execDetached(["env", "-u", "GALLIUM_THREAD", "-u", "mesa_glthread", "-u", "MALLOC_CONF", "bash", "-c", modelData.exec]);
+                else if (modelData.filePath) Quickshell.execDetached(["env", "-u", "GALLIUM_THREAD", "-u", "mesa_glthread", "-u", "MALLOC_CONF", "kitty", "-e", "yazi", modelData.filePath]);
                 topBarContent.searchBtn.topSearchInputHome.topSearchInput.text = "";
                 leftPanelContent.leftLauncherCard.searchQuery = "";
                 srr.launched();

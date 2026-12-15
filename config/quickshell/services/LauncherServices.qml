@@ -176,11 +176,10 @@ DeviceServices {
         id: fileSearchProcess
         property string query: ""
         property var _acc: []
+        // Search patterns travel as arguments, never executable shell text.
         command: ["bash", "-c",
-        "timeout 3 find " + JSON.stringify("$HOME") +
-        " -iname " + JSON.stringify("*" + fileSearchProcess.query + "*") +
-        " -not -path " + JSON.stringify("*/node_modules/*") +
-        " 2>/dev/null | head -60"
+        "timeout 3 find \"$HOME\" -type d -name node_modules -prune -o -iname \"$1\" -print 2>/dev/null | head -60",
+        "pi-file-search", "*" + fileSearchProcess.query + "*"
         ]
         running: false
         stdout: SplitParser {
@@ -195,7 +194,7 @@ DeviceServices {
                 var results = fileSearchProcess._acc.map(function (p) {
                     var parts = p.split("/");
                     var base  = parts[parts.length - 1] || p;
-                    return { name: base, icon: "", exec: "kitty -e yazi " + JSON.stringify(p) };
+                    return { name: base, icon: "", filePath: p };
                 });
                 globalState.fileSearchResults = results;
                 fileSearchProcess._acc = [];

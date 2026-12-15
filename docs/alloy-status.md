@@ -75,6 +75,9 @@ This branch is experimental and not ready to replace a daily session. Main remai
 - Optional clipboard retention (1 hour, 24 hours, 7 days or disabled) prunes only unpinned text history. Single-shot next-expiry scheduling, no periodic polling. Existing system clipboard remains untouched.
 - On-demand NetworkManager active-connection list in Privacy settings, including managed VPN/WireGuard profiles where available. No claim of comprehensive VPN detection.
 
+## Launcher hardening
+- File search uses a positional shell argument for the search pattern, prunes node_modules directories, and passes selected paths directly to Kitty/Yazi instead of interpreting file names as shell code. Launcher layout and file-opening workflow unchanged.
+
 ## Not implemented yet
 Full visual redesign of all remaining panels/apps, full activity restoration, additional automation triggers/actions, snapping overlays, expanded privacy history/VPN details, full app/session restoration, complete Rust daemon migration, rendering profiling and full regression testing. No dedicated performance inspector. No replacement overview.
 
